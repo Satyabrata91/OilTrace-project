@@ -26,6 +26,7 @@ loading/TTA), not here.
 from __future__ import annotations
 
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Optional, Tuple, Union
@@ -45,6 +46,7 @@ for _p in (USE_SCRIPTS_DIR, PROJECT_ROOT):
 
 from evaluate_part3 import (  # noqa: E402  (import after sys.path setup, deliberate)
     _classify_scene,
+    ensure_sar_channels,
     load_model,
     predict_full_scene_wholescene,
 )
@@ -133,6 +135,8 @@ class OilSpillDetector:
                 f"correct checkpoint."
             )
 
+        self._lock = threading.Lock()
+
     def predict(
         self,
         image_path: Union[str, Path],
@@ -143,6 +147,7 @@ class OilSpillDetector:
         source_scene_id: Optional[str] = None,
         detected_at: Optional[str] = None,
         spill_id: Optional[str] = None,
+        wind_speed_ms: Optional[float] = None,
     ) -> dict:
         """Run the full two-stage cascade on one SAR scene.
 
@@ -160,62 +165,61 @@ class OilSpillDetector:
               "execution_time_seconds": float,
             }
         """
-        start = time.perf_counter()
-        image_path_str = str(image_path)
+        with self._lock:
+            start = time.perf_counter()
+            resolved_image_path = _resolve_path(image_path)
+            if not resolved_image_path.exists():
+                raise FileNotFoundError(
+                    f"Input SAR image file not found: '{image_path}' (resolved to: {resolved_image_path})"
+                )
+            image_path_str = str(resolved_image_path)
 
-        # --- Stage 1: classification gate --------------------------------
-        classify_prob = _classify_scene(self.classifier, image_path_str, self.device)
-        oil_detected = classify_prob >= classify_threshold
+            # --- Stage 1: classification gate --------------------------------
+            classify_prob = _classify_scene(self.classifier, image_path_str, self.device)
+            oil_detected = classify_prob >= classify_threshold
 
-        if not oil_detected:
+            if not oil_detected:
+                return {
+                    "has_oil": False,
+                    "oil_confidence": 0.0,
+                    "stage1_confidence": float(classify_prob),
+                    "prob_map": None,
+                    "geojson": None,
+                    "execution_time_seconds": time.perf_counter() - start,
+                }
+
+            # --- Stage 2: whole-scene segmentation, 4-way TTA ------------------
+            prob_map = predict_full_scene_wholescene(self.segmenter, image_path_str, self.device)
+            prob_map = prob_map.astype(np.float32)
+
+            raw_scene = tifffile.imread(image_path_str)
+            raw_scene = ensure_sar_channels(raw_scene)
+
+            resolved_source_scene_id = source_scene_id or Path(image_path_str).stem
+            geotiff_transform = try_read_geotiff_georeference(image_path_str)
+
+            geojson = mask_to_geojson(
+                prob_map=prob_map,
+                raw_scene=raw_scene,
+                classify_confidence=classify_prob,
+                threshold=segment_threshold,
+                geo_bounds=geo_bounds,
+                center_lonlat=center_lonlat,
+                geotiff_transform=geotiff_transform,
+                spill_id=spill_id,
+                detected_at=detected_at,
+                source_scene_id=resolved_source_scene_id,
+                lookalike_suppressed=False,
+                wind_speed_ms=wind_speed_ms,
+            )
+
+            final_confidence = float(geojson["oil_confidence"]) if geojson is not None else 0.0
+
             return {
-                "has_oil": False,
-                "oil_confidence": float(classify_prob),
-                "prob_map": None,
-                "geojson": None,
+                "has_oil": geojson is not None,
+                "oil_confidence": final_confidence,
+                "stage1_confidence": float(classify_prob),
+                "prob_map": prob_map,
+                "geojson": geojson,
                 "execution_time_seconds": time.perf_counter() - start,
             }
-
-        # --- Stage 2: whole-scene segmentation, 4-way TTA ------------------
-        prob_map = predict_full_scene_wholescene(self.segmenter, image_path_str, self.device)
-        prob_map = prob_map.astype(np.float32)
-
-        # Deliberately a FRESH, RAW (non-normalized) read of the TIFF here —
-        # not a reuse of whatever normalized array fed the model. The
-        # thickness-class proxy needs actual dB backscatter values;
-        # percentile-normalized [0,1] model input would make the dB
-        # thresholds in postprocess.py meaningless. Yes, this means the
-        # file gets decoded from disk more than once per call (classifier,
-        # segmenter, and here) — acceptable for single-scene interactive/demo
-        # inference, not something to "optimize" by sharing a normalized
-        # array across stages without checking what each stage actually needs.
-        raw_scene = tifffile.imread(image_path_str)
-        if raw_scene.ndim == 2:
-            raw_scene = raw_scene[:, :, None]
-
-        resolved_source_scene_id = source_scene_id or Path(image_path_str).stem
-        geotiff_transform = try_read_geotiff_georeference(image_path_str)
-
-        geojson = mask_to_geojson(
-            prob_map=prob_map,
-            raw_scene=raw_scene,
-            classify_confidence=classify_prob,
-            threshold=segment_threshold,
-            geo_bounds=geo_bounds,
-            center_lonlat=center_lonlat,
-            geotiff_transform=geotiff_transform,
-            spill_id=spill_id,
-            detected_at=detected_at,
-            source_scene_id=resolved_source_scene_id,
-            lookalike_suppressed=False,  # see postprocess.py module docstring, note (1)
-        )
-
-        final_confidence = float(geojson["oil_confidence"]) if geojson is not None else float(classify_prob)
-
-        return {
-            "has_oil": geojson is not None,
-            "oil_confidence": final_confidence,
-            "prob_map": prob_map,
-            "geojson": geojson,
-            "execution_time_seconds": time.perf_counter() - start,
-        }

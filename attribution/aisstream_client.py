@@ -73,6 +73,7 @@ one is authoritative before seeing real data).
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import logging
@@ -82,9 +83,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from dotenv import load_dotenv
-
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    env_file = Path(__file__).resolve().parent.parent / ".env"
+    if env_file.exists():
+        with env_file.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    k, v = k.strip(), v.strip().strip("'\"")
+                    if k and k not in os.environ:
+                        os.environ[k] = v
 
 logger = logging.getLogger("aisstream_client")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -98,15 +110,27 @@ except ImportError:
 
 
 # Project's standard bbox convention: [minLon, minLat, maxLon, maxLat]
+
+# Preset 1: Local development / initial calibration (Mumbai & Gulf of Khambhat)
 MUMBAI_GULF_BBOX_LONLAT = [60.0, 15.0, 73.0, 22.0]
 
-# Pan-India Extended Maritime Domain:
-# Covers the entire Indian Subcontinent maritime theater:
-# - Western EEZ & Arabian Sea (Gujarat, Mumbai, Goa, Kochi, Lakshadweep)
-# - Southern SLOC (Sri Lanka international tanker transit highway)
-# - Eastern EEZ & Bay of Bengal (Chennai, Vizag, Paradip, Kolkata, Haldia)
-# - Andaman & Nicobar Islands (Malacca Strait approach)
+# Preset 2: Pan-India Extended Maritime Domain (Western EEZ, Eastern EEZ, Sri Lanka, Andaman & Nicobar)
 PAN_INDIA_MARITIME_BBOX_LONLAT = [58.0, 4.0, 98.0, 25.0]
+
+# Preset 3: Greater Indian Ocean Region (IOR) / Indo-Pacific Energy Corridor [DEFAULT]
+# Comprehensive strategic maritime theater:
+# - Western: Persian Gulf, Strait of Hormuz, Gulf of Oman, Gulf of Aden, Red Sea approach (42.0°E)
+# - Eastern: Entire Malacca Strait, Singapore Strait, Sunda Strait approach (105.0°E)
+# - Northern: Northern Arabian Sea, Persian Gulf, Northern Bay of Bengal (30.0°N)
+# - Southern: Equatorial Indian Ocean, Maldives, Chagos, Sri Lanka transit lanes (-10.0°S)
+GREATER_INDIAN_OCEAN_BBOX_LONLAT = [42.0, -10.0, 105.0, 30.0]
+
+BBOX_PRESETS = {
+    "ior": GREATER_INDIAN_OCEAN_BBOX_LONLAT,
+    "greater_indian_ocean": GREATER_INDIAN_OCEAN_BBOX_LONLAT,
+    "pan_india": PAN_INDIA_MARITIME_BBOX_LONLAT,
+    "mumbai": MUMBAI_GULF_BBOX_LONLAT,
+}
 
 DEFAULT_MESSAGE_TYPES = ["PositionReport", "ShipStaticData"]
 
@@ -126,6 +150,10 @@ def mumbai_gulf_bounding_boxes() -> list[list[list[float]]]:
 
 def pan_india_bounding_boxes() -> list[list[list[float]]]:
     return bbox_lonlat_to_aisstream_boxes(PAN_INDIA_MARITIME_BBOX_LONLAT)
+
+
+def greater_indian_ocean_bounding_boxes() -> list[list[list[float]]]:
+    return bbox_lonlat_to_aisstream_boxes(GREATER_INDIAN_OCEAN_BBOX_LONLAT)
 
 
 def _get_api_key() -> str:
@@ -154,8 +182,10 @@ class AISStreamCapture:
         bounding_boxes: Optional[list[list[list[float]]]] = None,
         message_types: Optional[list[str]] = None,
         mmsi_filter: Optional[list[str]] = None,
+        preset_name: str = "ior",
     ):
-        self.bounding_boxes = bounding_boxes or pan_india_bounding_boxes()
+        self.preset_name = preset_name
+        self.bounding_boxes = bounding_boxes or greater_indian_ocean_bounding_boxes()
         self.message_types = message_types or DEFAULT_MESSAGE_TYPES
         self.mmsi_filter = mmsi_filter
         self._stop = asyncio.Event()
@@ -267,13 +297,13 @@ class AISStreamCapture:
                     "\U0001F4E1 [Live Packet #%d] MMSI: %s | Ship: '%s' | %s%s",
                     self._message_count, mmsi, ship_name, telemetry, speed_info
                 )
-            elif self._message_count % 25 == 0:
+            elif self._message_count % 50 == 0:
                 logger.info(
-                    "\U0001F4E6 [%d packets captured] %d unique vessels tracked across Pan-India Maritime Domain. Latest: '%s' (MMSI: %s)",
-                    self._message_count, len(self._vessels_seen), ship_name, mmsi
+                    "\U0001F4E6 [%d packets captured] %d unique vessels tracked across Greater Indian Ocean Domain (%s). Latest: '%s' (MMSI: %s)",
+                    self._message_count, len(self._vessels_seen), self.preset_name.upper(), ship_name, mmsi
                 )
         except UnicodeEncodeError:
-            if self._message_count <= 5 or self._message_count % 25 == 0:
+            if self._message_count <= 5 or self._message_count % 50 == 0:
                 logger.info(
                     "[Live Packet #%d] MMSI: %s | Ship: '%s' | %d unique vessels so far",
                     self._message_count, mmsi, ship_name, len(self._vessels_seen),
@@ -289,8 +319,19 @@ class AISStreamCapture:
         self._stop.set()
 
 
-async def _main_async() -> None:
-    capture = AISStreamCapture()
+async def _main_async(preset: str = "ior", custom_bbox: Optional[list[float]] = None) -> None:
+    if custom_bbox:
+        boxes = bbox_lonlat_to_aisstream_boxes(custom_bbox)
+        capture = AISStreamCapture(bounding_boxes=boxes, preset_name="custom")
+        logger.info("Configured Custom Maritime Bounding Box: %s", custom_bbox)
+    elif preset in BBOX_PRESETS:
+        boxes = bbox_lonlat_to_aisstream_boxes(BBOX_PRESETS[preset])
+        capture = AISStreamCapture(bounding_boxes=boxes, preset_name=preset)
+        logger.info("Configured Geographic Preset '%s': %s", preset.upper(), BBOX_PRESETS[preset])
+    else:
+        capture = AISStreamCapture(preset_name="ior")
+        logger.info("Defaulting to Greater Indian Ocean Region (IOR)")
+
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
         try:
@@ -301,8 +342,24 @@ async def _main_async() -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="OilTrace AISstream.io Live Maritime Harvester")
+    parser.add_argument(
+        "--preset",
+        choices=["ior", "greater_indian_ocean", "pan_india", "mumbai"],
+        default=os.environ.get("AIS_BBOX_PRESET", "ior"),
+        help="Geographic preset: 'ior' (Greater Indian Ocean / Indo-Pacific [Default]), 'pan_india', or 'mumbai'",
+    )
+    parser.add_argument(
+        "--bbox",
+        type=float,
+        nargs=4,
+        metavar=("MIN_LON", "MIN_LAT", "MAX_LON", "MAX_LAT"),
+        help="Custom bounding box [minLon, minLat, maxLon, maxLat]",
+    )
+    args = parser.parse_args()
+
     try:
-        asyncio.run(_main_async())
+        asyncio.run(_main_async(preset=args.preset, custom_bbox=args.bbox))
     except KeyboardInterrupt:
         logger.info("Interrupted by user.")
     return 0

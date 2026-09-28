@@ -1,5 +1,5 @@
 """
-backend/app/routers/live_feed.py — SIH26143
+backend/app/routers/live_feed.py — Live Surveillance & AIS Telemetry Streaming Router
 
 Live Surveillance & Telemetry Router:
 Provides a real-time WebSocket connection (/ws/live-ais) broadcasting live AIS position reports
@@ -15,7 +15,7 @@ import logging
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Set
+from typing import Any, Dict, List, Optional, Set
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
@@ -236,3 +236,87 @@ async def get_satellite_passes(
         "passes": passes,
         "scheduled_passes": scheduled_passes,
     }
+
+
+@router.get("/api/surveillance/live-fleet")
+async def get_live_fleet(
+    min_lon: Optional[float] = None,
+    min_lat: Optional[float] = None,
+    max_lon: Optional[float] = None,
+    max_lat: Optional[float] = None,
+    limit: int = 300,
+) -> dict:
+    """
+    Returns latest positions and static profiles of real vessels across the surveillance sector
+    from the persistent live AIS database (data/live_ais.db).
+    """
+    if not LIVE_AIS_DB.exists():
+        return {"vessels": [], "total": 0, "status": "NO_DATABASE"}
+
+    from starlette.concurrency import run_in_threadpool
+
+    def _query():
+        vessels = []
+        try:
+            with sqlite_connection(LIVE_AIS_DB) as con:
+                cur = con.cursor()
+                if (
+                    min_lon is not None
+                    and min_lat is not None
+                    and max_lon is not None
+                    and max_lat is not None
+                ):
+                    cur.execute("""
+                        SELECT a.mmsi, a.lat, a.lon, a.sog, a.cog, a.heading,
+                               COALESCE(s.ship_name, a.ship_name, 'MMSI ' || a.mmsi) as ship_name,
+                               COALESCE(s.vessel_type, a.vessel_type, 'Cargo/Tanker') as vessel_type,
+                               s.imo, s.callsign, s.draught, a.timestamp
+                        FROM ais_pings a
+                        LEFT JOIN vessel_static s ON a.mmsi = s.mmsi
+                        WHERE a.lon BETWEEN ? AND ? AND a.lat BETWEEN ? AND ?
+                        GROUP BY a.mmsi
+                        ORDER BY a.timestamp DESC
+                        LIMIT ?;
+                    """, (min_lon, max_lon, min_lat, max_lat, limit))
+                else:
+                    cur.execute("""
+                        SELECT a.mmsi, a.lat, a.lon, a.sog, a.cog, a.heading,
+                               COALESCE(s.ship_name, a.ship_name, 'MMSI ' || a.mmsi) as ship_name,
+                               COALESCE(s.vessel_type, a.vessel_type, 'Cargo/Tanker') as vessel_type,
+                               s.imo, s.callsign, s.draught, a.timestamp
+                        FROM ais_pings a
+                        LEFT JOIN vessel_static s ON a.mmsi = s.mmsi
+                        WHERE a.rowid IN (
+                            SELECT max(rowid) FROM ais_pings GROUP BY mmsi
+                        )
+                        ORDER BY a.timestamp DESC
+                        LIMIT ?;
+                    """, (limit,))
+                rows = cur.fetchall()
+                for r in rows:
+                    vessels.append({
+                        "mmsi": str(r["mmsi"]),
+                        "ship_name": str(r["ship_name"]).strip(),
+                        "lat": round(float(r["lat"]), 5),
+                        "lon": round(float(r["lon"]), 5),
+                        "sog": round(float(r["sog"] or 0.0), 1),
+                        "cog": round(float(r["cog"] or 0.0), 1),
+                        "heading": float(r["heading"]) if r["heading"] is not None else None,
+                        "vessel_type": str(r["vessel_type"]),
+                        "imo": str(r["imo"]) if r["imo"] else None,
+                        "callsign": str(r["callsign"]) if r["callsign"] else None,
+                        "draught": float(r["draught"]) if r["draught"] is not None else None,
+                        "timestamp": str(r["timestamp"]),
+                    })
+        except Exception as e:
+            logger.warning("[live_feed] Fleet query failed: %s", e)
+        return vessels
+
+    fleet = await run_in_threadpool(_query)
+    return {
+        "vessels": fleet,
+        "total": len(fleet),
+        "data_provenance": "real_aisstream_live",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+

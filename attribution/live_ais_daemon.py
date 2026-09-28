@@ -44,8 +44,38 @@ def _get_con(db_path: Path = DB_PATH, timeout: float = 15.0) -> sqlite3.Connecti
     return con
 
 
+def normalize_timestamp(raw_ts: Optional[str]) -> str:
+    """Normalizes raw AIS timestamp strings to standard ISO 8601 UTC."""
+    if not raw_ts:
+        return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    raw_ts = str(raw_ts).strip()
+    if " +0000 UTC" in raw_ts or " UTC" in raw_ts:
+        clean = raw_ts.replace(" +0000 UTC", "").replace(" UTC", "").strip()
+        parts = clean.split(" ")
+        if len(parts) == 2:
+            d_part, t_part = parts
+            if "." in t_part:
+                t_sec, t_frac = t_part.split(".", 1)
+                iso_str = f"{d_part}T{t_sec}.{t_frac[:6].ljust(6, '0')}+00:00"
+            else:
+                iso_str = f"{d_part}T{t_part}+00:00"
+            try:
+                dt = datetime.fromisoformat(iso_str).astimezone(timezone.utc)
+                return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            except Exception:
+                pass
+    try:
+        dt = datetime.fromisoformat(raw_ts.replace("Z", "+00:00")).astimezone(timezone.utc)
+        return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    except Exception:
+        pass
+    if len(raw_ts) >= 19 and raw_ts[4] == "-" and raw_ts[7] == "-" and raw_ts[10] == " ":
+        return raw_ts[:10] + "T" + raw_ts[11:19] + "Z"
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
-    """Initializes the SQLite database with WAL mode and indexes."""
+    """Initializes the SQLite database with WAL mode and high-performance indexes."""
     con = _get_con(db_path)
     con.execute("""
         CREATE TABLE IF NOT EXISTS ais_pings (
@@ -61,8 +91,23 @@ def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
             PRIMARY KEY (mmsi, timestamp)
         );
     """)
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS vessel_static (
+            mmsi TEXT PRIMARY KEY,
+            imo TEXT,
+            callsign TEXT,
+            ship_name TEXT,
+            vessel_type INTEGER,
+            draught REAL,
+            dimension_length REAL,
+            dimension_width REAL,
+            destination TEXT,
+            last_updated TEXT
+        );
+    """)
     con.execute("CREATE INDEX IF NOT EXISTS idx_ais_time_space ON ais_pings(timestamp, lat, lon);")
-    con.execute("CREATE INDEX IF NOT EXISTS idx_ais_mmsi ON ais_pings(mmsi);")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_ais_mmsi_time ON ais_pings(mmsi, timestamp);")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_ais_space_time ON ais_pings(lat, lon, timestamp);")
     con.commit()
     return con
 
@@ -79,6 +124,34 @@ def insert_pings_batch(pings: List[Dict[str, Any]], db_path: Path = DB_PATH) -> 
             (mmsi, timestamp, lat, lon, sog, cog, heading, ship_name, vessel_type)
             VALUES (:mmsi, :timestamp, :lat, :lon, :sog, :cog, :heading, :ship_name, :vessel_type);
         """, pings)
+        con.commit()
+        return cursor.rowcount
+    finally:
+        con.close()
+
+
+def insert_static_batch(records: List[Dict[str, Any]], db_path: Path = DB_PATH) -> int:
+    """Upserts static vessel metadata into vessel_static table."""
+    if not records:
+        return 0
+    con = _get_con(db_path)
+    try:
+        cursor = con.cursor()
+        cursor.executemany("""
+            INSERT INTO vessel_static
+            (mmsi, imo, callsign, ship_name, vessel_type, draught, dimension_length, dimension_width, destination, last_updated)
+            VALUES (:mmsi, :imo, :callsign, :ship_name, :vessel_type, :draught, :dimension_length, :dimension_width, :destination, :last_updated)
+            ON CONFLICT(mmsi) DO UPDATE SET
+                imo = COALESCE(excluded.imo, vessel_static.imo),
+                callsign = COALESCE(excluded.callsign, vessel_static.callsign),
+                ship_name = COALESCE(excluded.ship_name, vessel_static.ship_name),
+                vessel_type = COALESCE(excluded.vessel_type, vessel_static.vessel_type),
+                draught = COALESCE(excluded.draught, vessel_static.draught),
+                dimension_length = COALESCE(excluded.dimension_length, vessel_static.dimension_length),
+                dimension_width = COALESCE(excluded.dimension_width, vessel_static.dimension_width),
+                destination = COALESCE(excluded.destination, vessel_static.destination),
+                last_updated = excluded.last_updated;
+        """, records)
         con.commit()
         return cursor.rowcount
     finally:
@@ -147,7 +220,20 @@ async def run_ais_daemon(
     import websockets
 
     if not api_key:
-        load_dotenv(_PROJECT_ROOT / ".env")
+        try:
+            from dotenv import load_dotenv
+            load_dotenv(_PROJECT_ROOT / ".env")
+        except ImportError:
+            env_file = _PROJECT_ROOT / ".env"
+            if env_file.exists():
+                with env_file.open("r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if line and not line.startswith("#") and "=" in line:
+                            k, v = line.split("=", 1)
+                            k, v = k.strip(), v.strip().strip("'\"")
+                            if k and k not in os.environ:
+                                os.environ[k] = v
         api_key = os.getenv("AISSTREAM_API_KEY")
 
     if not api_key:
@@ -159,20 +245,21 @@ async def run_ais_daemon(
     # AISstream requires [[lat1, lon1], [lat2, lon2]] order
     if not bounding_boxes:
         bounding_boxes = [
-            [[4.0, 58.0], [25.0, 98.0]]  # Full Pan-India: Arabian Sea, Bay of Bengal, Andaman Sea & Sri Lanka SLOC
+            [[-10.0, 42.0], [30.0, 105.0]]  # Greater Indian Ocean Region (IOR) & Indo-Pacific Energy Corridor
         ]
 
     subscribe_msg = {
         "APIKey": api_key,
         "BoundingBoxes": bounding_boxes,
-        "FilterMessageTypes": ["PositionReport"],
+        "FilterMessageTypes": ["PositionReport", "ShipStaticData"],
     }
 
     start_loop = datetime.now(timezone.utc)
     batch: List[Dict[str, Any]] = []
+    static_batch: List[Dict[str, Any]] = []
     backoff = 2
 
-    logger.info("Starting Persistent Live AIS Streamer for Pan-India Maritime Domain (%s)...", db_path)
+    logger.info("Starting Persistent Live AIS Streamer for Greater Indian Ocean Region (%s)...", db_path)
 
     while True:
         try:
@@ -187,6 +274,8 @@ async def run_ais_daemon(
                         if elapsed >= duration_seconds:
                             if batch:
                                 insert_pings_batch(batch, db_path)
+                            if static_batch:
+                                insert_static_batch(static_batch, db_path)
                             logger.info("AIS daemon completed requested duration of %ds.", duration_seconds)
                             return
 
@@ -195,39 +284,79 @@ async def run_ais_daemon(
 
                     msg_type = msg.get("MessageType")
                     meta = msg.get("MetaData", {})
-                    pos_data = msg.get("Message", {}).get("PositionReport", {})
 
-                    if msg_type == "PositionReport" and pos_data:
-                        mmsi = str(meta.get("MMSI") or pos_data.get("UserID", ""))
-                        ts = meta.get("time_utc") or datetime.now(timezone.utc).isoformat()
-                        lat = float(pos_data.get("Latitude") if pos_data.get("Latitude") is not None else meta.get("latitude", 0.0))
-                        lon = float(pos_data.get("Longitude") if pos_data.get("Longitude") is not None else meta.get("longitude", 0.0))
-                        sog = float(pos_data.get("Sog", 0.0))
-                        cog = float(pos_data.get("Cog", 0.0))
-                        heading = float(pos_data.get("TrueHeading", 511.0))
-                        ship_name = str(meta.get("ShipName", "")).strip()
+                    if msg_type == "PositionReport":
+                        pos_data = msg.get("Message", {}).get("PositionReport", {})
+                        if pos_data:
+                            mmsi = str(meta.get("MMSI") or pos_data.get("UserID", ""))
+                            raw_ts = meta.get("time_utc")
+                            ts = normalize_timestamp(raw_ts)
+                            lat = float(pos_data.get("Latitude") if pos_data.get("Latitude") is not None else meta.get("latitude", 0.0))
+                            lon = float(pos_data.get("Longitude") if pos_data.get("Longitude") is not None else meta.get("longitude", 0.0))
+                            sog = float(pos_data.get("Sog", 0.0))
+                            cog = float(pos_data.get("Cog", 0.0))
+                            heading = float(pos_data.get("TrueHeading", 511.0))
+                            ship_name = str(meta.get("ShipName", "")).strip()
 
-                        if mmsi and -90 <= lat <= 90 and -180 <= lon <= 180 and (lat != 0.0 or lon != 0.0):
-                            batch.append({
-                                "mmsi": mmsi,
-                                "timestamp": ts,
-                                "lat": lat,
-                                "lon": lon,
-                                "sog": sog,
-                                "cog": cog,
-                                "heading": heading,
-                                "ship_name": ship_name,
-                                "vessel_type": None,
-                            })
+                            if mmsi and -90 <= lat <= 90 and -180 <= lon <= 180 and (lat != 0.0 or lon != 0.0):
+                                batch.append({
+                                    "mmsi": mmsi,
+                                    "timestamp": ts,
+                                    "lat": lat,
+                                    "lon": lon,
+                                    "sog": sog,
+                                    "cog": cog,
+                                    "heading": heading,
+                                    "ship_name": ship_name,
+                                    "vessel_type": None,
+                                })
 
-                    if len(batch) >= 20:
-                        inserted = insert_pings_batch(batch, db_path)
-                        logger.debug("Committed %d AIS pings to %s", inserted, db_path.name)
-                        batch.clear()
+                        if len(batch) >= 20:
+                            inserted = insert_pings_batch(batch, db_path)
+                            logger.debug("Committed %d AIS pings to %s", inserted, db_path.name)
+                            batch.clear()
+
+                    elif msg_type == "ShipStaticData":
+                        stat_data = msg.get("Message", {}).get("ShipStaticData", {})
+                        if stat_data:
+                            mmsi = str(meta.get("MMSI") or stat_data.get("UserID", ""))
+                            if mmsi:
+                                imo_num = stat_data.get("ImoNumber")
+                                imo_str = str(imo_num) if imo_num and str(imo_num) != "0" else None
+                                callsign = str(stat_data.get("CallSign", "")).strip() or None
+                                name = str(stat_data.get("Name", "")).strip() or str(meta.get("ShipName", "")).strip() or None
+                                vtype = stat_data.get("Type")
+                                draught = stat_data.get("MaximumStaticDraught")
+                                draught_val = float(draught) if draught is not None and draught > 0 else None
+                                dest = str(stat_data.get("Destination", "")).strip() or None
+                                dim = stat_data.get("Dimension") or {}
+                                length = (dim.get("A", 0) or 0) + (dim.get("B", 0) or 0)
+                                width = (dim.get("C", 0) or 0) + (dim.get("D", 0) or 0)
+                                ts = normalize_timestamp(meta.get("time_utc"))
+
+                                static_batch.append({
+                                    "mmsi": mmsi,
+                                    "imo": imo_str,
+                                    "callsign": callsign,
+                                    "ship_name": name,
+                                    "vessel_type": int(vtype) if vtype is not None else None,
+                                    "draught": draught_val,
+                                    "dimension_length": float(length) if length > 0 else None,
+                                    "dimension_width": float(width) if width > 0 else None,
+                                    "destination": dest,
+                                    "last_updated": ts,
+                                })
+
+                        if len(static_batch) >= 10:
+                            inserted = insert_static_batch(static_batch, db_path)
+                            logger.debug("Committed %d static records to %s", inserted, db_path.name)
+                            static_batch.clear()
 
         except asyncio.CancelledError:
             if batch:
                 insert_pings_batch(batch, db_path)
+            if static_batch:
+                insert_static_batch(static_batch, db_path)
             logger.info("AIS daemon shutdown gracefully.")
             break
         except Exception as e:
@@ -235,6 +364,9 @@ async def run_ais_daemon(
             if batch:
                 insert_pings_batch(batch, db_path)
                 batch.clear()
+            if static_batch:
+                insert_static_batch(static_batch, db_path)
+                static_batch.clear()
             await asyncio.sleep(backoff)
             backoff = min(backoff * 2, 60)
 

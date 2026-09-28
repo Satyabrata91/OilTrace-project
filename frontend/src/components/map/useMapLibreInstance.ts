@@ -112,6 +112,7 @@ export function useMapLibreInstance() {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const prevSpillIdRef = useRef<string | null>(null);
+  const [styleVersion, setStyleVersion] = useState(0);
 
   const detection = useOilTraceStore((s) => s.detection);
   const cameraTarget = useOilTraceStore((s) => s.cameraTarget);
@@ -120,21 +121,30 @@ export function useMapLibreInstance() {
   const activeScenarioId = useOilTraceStore((s) => s.activeScenarioId);
   const availableScenarios = useOilTraceStore((s) => s.availableScenarios);
 
-  const [mapLoaded, setMapLoaded] = useState<boolean>(false);
+  const [mapLoaded, setMapLoaded] = useState(false);
   const [currentBasemap, setCurrentBasemap] = useState<BasemapStyle>('satellite');
-  const [cursorCoords, setCursorCoords] = useState<CursorCoords | null>(null);
-  const [mapboxToken, setMapboxToken] = useState<string>(() => localStorage.getItem('oiltrace_mapbox_token') || '');
+  const [cursorCoords, setCursorCoords] = useState<{ lon: number; lat: number }>({
+    lon: detection?.centroid?.[0] ?? 72.42,
+    lat: detection?.centroid?.[1] ?? 18.82,
+  });
+  const [mapboxToken, setMapboxToken] = useState<string>(() => {
+    return localStorage.getItem('oiltrace_mapbox_token') || '';
+  });
 
-  // Initialize MapLibre
+  // Initialize MapLibre WebGL Canvas
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;
 
-    const initialStyle = getStyleDefinition(currentBasemap, mapboxToken);
+    const initialStyle = getStyleDefinition('satellite');
+    const initialCenter: [number, number] = [
+      detection?.centroid?.[0] ?? 72.42,
+      detection?.centroid?.[1] ?? 18.82,
+    ];
 
     const map = new maplibregl.Map({
       container: mapContainer.current,
       style: initialStyle,
-      center: [detection.centroid[0], detection.centroid[1]],
+      center: initialCenter,
       zoom: 8.5,
       pitch: 25,
       bearing: 0,
@@ -146,6 +156,10 @@ export function useMapLibreInstance() {
     map.on('load', () => {
       mapRef.current = map;
       setMapLoaded(true);
+    });
+
+    map.on('style.load', () => {
+      setStyleVersion((v) => v + 1);
     });
 
     map.on('mousemove', (e) => {
@@ -163,6 +177,7 @@ export function useMapLibreInstance() {
 
   // Switch basemap layer dynamically
   const switchBasemap = useCallback((style: BasemapStyle, onRequireToken?: () => void) => {
+    const prevBasemap = currentBasemap;
     setCurrentBasemap(style);
     const map = mapRef.current;
     if (!map || !mapLoaded) return;
@@ -176,6 +191,11 @@ export function useMapLibreInstance() {
       return;
     }
 
+    if (prevBasemap === 'mapbox') {
+      map.setStyle(getStyleDefinition(style));
+      return;
+    }
+
     ['satellite', 'ocean', 'dark'].forEach((name) => {
       const isCurrent = name === style;
       if (map.getLayer(`base-${name}`)) {
@@ -185,7 +205,7 @@ export function useMapLibreInstance() {
         map.setLayoutProperty(`labels-${name}`, 'visibility', isCurrent ? 'visible' : 'none');
       }
     });
-  }, [mapLoaded, mapboxToken]);
+  }, [mapLoaded, mapboxToken, currentBasemap]);
 
   // Synchronize Camera on incident or scenario change (fit bounding box if available)
   useEffect(() => {
@@ -241,6 +261,7 @@ export function useMapLibreInstance() {
     mapContainer,
     mapRef,
     mapLoaded,
+    styleVersion,
     currentBasemap,
     switchBasemap,
     cursorCoords,

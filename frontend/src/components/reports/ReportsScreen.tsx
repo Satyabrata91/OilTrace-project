@@ -30,6 +30,10 @@ export const ReportsScreen: React.FC = () => {
   const hash = attribution?.naval_intercept_advisory?.admiralty_evidence_hash || 'SHA256:86192880a3d0dd593e024f60eebae5a4bafdf135b2b5c19e4adc70d3a23ebe79';
 
   const handleExportDirectPdf = async () => {
+    if (!detection) {
+      setIsDossierOpen(true);
+      return;
+    }
     setIsExporting(true);
     try {
       const blob = await generateBackendReportPdf({
@@ -37,8 +41,8 @@ export const ReportsScreen: React.FC = () => {
         detected_at: detection.detected_at,
         centroid: detection.centroid,
         area_km2: detection.area_km2,
-        lead_mmsi: leadCandidate?.vessel_id || '419001415',
-        lead_vessel_name: leadCandidate?.vessel_name || 'TRIDENT II',
+        lead_mmsi: leadCandidate?.vessel_id || 'UNKNOWN',
+        lead_vessel_name: leadCandidate?.vessel_name || 'Unidentified Suspect',
         suspicion_score: leadCandidate?.suspicion_score ?? 0.884,
         flag_state: leadCandidate?.flag_state || leadCandidate?.flag_country || 'LBR',
         jurisdiction: 'Indian Exclusive Economic Zone (EEZ)',
@@ -112,16 +116,16 @@ export const ReportsScreen: React.FC = () => {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
               <div className="p-3 bg-[#060B11] border border-[#1D2E42]">
                 <span className="text-[10px] text-slate-400 block">SPILL IDENTIFIER:</span>
-                <span className="font-bold text-slate-200 mt-0.5 block">{detection.spill_id}</span>
+                <span className="font-bold text-slate-200 mt-0.5 block">{detection?.spill_id || 'STANDBY'}</span>
               </div>
               <div className="p-3 bg-[#060B11] border border-[#1D2E42]">
                 <span className="text-[10px] text-slate-400 block">SAR DETECTED TIMESTAMP:</span>
-                <span className="font-bold text-slate-200 mt-0.5 block">{detection.detected_at.replace('T', ' ')}</span>
+                <span className="font-bold text-slate-200 mt-0.5 block">{detection?.detected_at ? detection.detected_at.replace('T', ' ') : '—'}</span>
               </div>
               <div className="p-3 bg-[#060B11] border border-[#1D2E42]">
                 <span className="text-[10px] text-slate-400 block">PRIME SUSPECT VESSEL:</span>
                 <span className="font-bold text-[#2DD4BF] mt-0.5 block">
-                  {leadCandidate?.vessel_name || 'TRIDENT II'} (MMSI: {leadCandidate?.vessel_id || '419001415'})
+                  {leadCandidate ? `${leadCandidate.vessel_name || `MMSI ${leadCandidate.vessel_id}`} (MMSI: ${leadCandidate.vessel_id})` : 'Awaiting Incident Selection'}
                 </span>
               </div>
             </div>

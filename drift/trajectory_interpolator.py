@@ -14,6 +14,10 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 
 import numpy as np
+try:
+    from scipy.interpolate import PchipInterpolator
+except ImportError:
+    PchipInterpolator = None
 from scipy.interpolate import interp1d
 
 logger = logging.getLogger("trajectory_interpolator")
@@ -77,10 +81,14 @@ def interpolate_particle_trajectories(
             if t_target[-1] > t_unique[-1]:
                 t_target[-1] = t_unique[-1]
 
-            # Cubic spline interpolation with linear fallback
+            # Shape-preserving monotonic PCHIP spline interpolation (eliminates Runge overshoot)
             try:
-                cs_lon = interp1d(t_unique, lons_unique, kind="cubic", fill_value="extrapolate")
-                cs_lat = interp1d(t_unique, lats_unique, kind="cubic", fill_value="extrapolate")
+                if PchipInterpolator is not None:
+                    cs_lon = PchipInterpolator(t_unique, lons_unique, extrapolate=False)
+                    cs_lat = PchipInterpolator(t_unique, lats_unique, extrapolate=False)
+                else:
+                    cs_lon = interp1d(t_unique, lons_unique, kind="linear", fill_value="extrapolate")
+                    cs_lat = interp1d(t_unique, lats_unique, kind="linear", fill_value="extrapolate")
             except Exception:
                 cs_lon = interp1d(t_unique, lons_unique, kind="linear", fill_value="extrapolate")
                 cs_lat = interp1d(t_unique, lats_unique, kind="linear", fill_value="extrapolate")

@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { useOilTraceStore } from '../../store/useOilTraceStore';
 import { TopBar } from '../layout/TopBar';
 import { LeftSidebar } from '../layout/LeftSidebar';
+import { ChevronRight, ChevronLeft } from 'lucide-react';
 
-// Screens
+// Core Cockpit Components
 import { SarTelemetryPanel } from '../telemetry/SarTelemetryPanel';
 import { TacticalMap } from '../map/TacticalMap';
 import { SuspectLeaderboard } from '../candidates/SuspectLeaderboard';
@@ -11,11 +12,25 @@ import { TemporalScrubber } from '../dock/TemporalScrubber';
 import { PhysicsInspector } from '../physics/PhysicsInspector';
 import { DossierModal } from '../export/DossierModal';
 import { LookalikeDiagnosticModal } from '../analytics/LookalikeDiagnosticModal';
-import { ScenarioPickerScreen } from '../scenarios/ScenarioPickerScreen';
-import { LiveSurveillanceScreen } from '../surveillance/LiveSurveillanceScreen';
-import { ReportsScreen } from '../reports/ReportsScreen';
-import { ModelGovernanceScreen } from '../settings/ModelGovernanceScreen';
-import { VesselsScreen } from '../vessels/VesselsScreen';
+
+// Lazy-Loaded Tactical Drawer Screens
+import { isTaskingEnabled, isAdmiraltyEnabled } from '../../config/features';
+
+const ScenarioPickerScreen = lazy(() =>
+  import('../scenarios/ScenarioPickerScreen').then((m) => ({ default: m.ScenarioPickerScreen }))
+);
+const ReportsScreen = lazy(() =>
+  import('../reports/ReportsScreen').then((m) => ({ default: m.ReportsScreen }))
+);
+const ModelGovernanceScreen = lazy(() =>
+  import('../settings/ModelGovernanceScreen').then((m) => ({ default: m.ModelGovernanceScreen }))
+);
+const LiveSurveillanceScreen = lazy(() =>
+  import('../surveillance/LiveSurveillanceScreen').then((m) => ({ default: m.LiveSurveillanceScreen }))
+);
+const VesselsScreen = lazy(() =>
+  import('../vessels/VesselsScreen').then((m) => ({ default: m.VesselsScreen }))
+);
 
 export const AppShell: React.FC = () => {
   const init = useOilTraceStore((s) => s.init);
@@ -23,6 +38,10 @@ export const AppShell: React.FC = () => {
   const setActiveScreen = useOilTraceStore((s) => s.setActiveScreen);
   const togglePlayback = useOilTraceStore((s) => s.togglePlayback);
   const setPlaybackTime = useOilTraceStore((s) => s.setPlaybackTime);
+  const isLeftPanelOpen = useOilTraceStore((s) => s.isLeftPanelOpen);
+  const isRightPanelOpen = useOilTraceStore((s) => s.isRightPanelOpen);
+  const toggleLeftPanel = useOilTraceStore((s) => s.toggleLeftPanel);
+  const toggleRightPanel = useOilTraceStore((s) => s.toggleRightPanel);
 
   const [isDossierOpen, setIsDossierOpen] = useState(false);
   const [isDiagnosticOpen, setIsDiagnosticOpen] = useState(false);
@@ -30,6 +49,15 @@ export const AppShell: React.FC = () => {
   useEffect(() => {
     init();
   }, [init]);
+
+  useEffect(() => {
+    if (activeScreen === 'surveillance' && !isTaskingEnabled()) {
+      setActiveScreen('overview');
+    }
+    if (activeScreen === 'reports' && !isAdmiraltyEnabled()) {
+      setActiveScreen('overview');
+    }
+  }, [activeScreen, setActiveScreen]);
 
   // Global Tactical Keyboard Navigation Shortcuts
   useEffect(() => {
@@ -49,6 +77,14 @@ export const AppShell: React.FC = () => {
       } else if (e.code === 'ArrowRight') {
         e.preventDefault();
         setPlaybackTime(Math.min(0.0, curTime + 1.0));
+      } else if (e.code === 'BracketLeft' || e.key === '[') {
+        e.preventDefault();
+        toggleLeftPanel();
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 250);
+      } else if (e.code === 'BracketRight' || e.key === ']') {
+        e.preventDefault();
+        toggleRightPanel();
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 250);
       } else if (e.code === 'Home') {
         e.preventDefault();
         setPlaybackTime(0.0);
@@ -57,7 +93,9 @@ export const AppShell: React.FC = () => {
         setPlaybackTime(-48.0);
       } else if (e.code === 'Escape') {
         e.preventDefault();
-        if (activeScreen !== 'overview') {
+        if (useOilTraceStore.getState().isPhysicsInspectorOpen) {
+          useOilTraceStore.getState().togglePhysicsInspector(false);
+        } else if (activeScreen !== 'overview') {
           setActiveScreen('overview');
         }
       }
@@ -65,7 +103,7 @@ export const AppShell: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [togglePlayback, setPlaybackTime, activeScreen, setActiveScreen]);
+  }, [togglePlayback, setPlaybackTime, activeScreen, setActiveScreen, toggleLeftPanel, toggleRightPanel]);
 
   return (
     <div className="flex flex-col h-screen w-screen bg-[#060B11] text-[#F1F5F9] overflow-hidden select-none">
@@ -77,23 +115,78 @@ export const AppShell: React.FC = () => {
         {/* Left Sidebar */}
         <LeftSidebar />
 
-        {/* ── PERSISTENT 3-COLUMN TACTICAL COMMAND COCKPIT ── */}
+        {/* ── RESPONSIVE FULL-BLEED MAP COCKPIT WITH DOCKABLE HUD PANELS ── */}
         <div className="flex-1 flex flex-col overflow-hidden min-w-0 relative">
           <div className="flex-1 flex overflow-hidden relative">
-            {/* Left Column (22%): SAR Telemetry */}
-            <div className="w-[22%] min-w-[260px] max-w-[340px] h-full shrink-0">
-              <SarTelemetryPanel onDiagnosticOpen={() => setIsDiagnosticOpen(true)} />
+            {/* Left Telemetry HUD Panel (Collapsible, Smooth slide) */}
+            <div
+              className={`transition-all duration-300 ease-in-out h-full shrink-0 relative z-10 flex ${
+                isLeftPanelOpen ? 'w-[280px] lg:w-[310px] xl:w-[330px]' : 'w-0'
+              }`}
+            >
+              <div className="w-[280px] lg:w-[310px] xl:w-[330px] h-full overflow-hidden">
+                <SarTelemetryPanel
+                  onDiagnosticOpen={() => setIsDiagnosticOpen(true)}
+                  onCollapse={() => {
+                    toggleLeftPanel(false);
+                    setTimeout(() => window.dispatchEvent(new Event('resize')), 250);
+                  }}
+                />
+              </div>
             </div>
 
-            {/* Center Column (flex-1): MapLibre Tactical Canvas */}
+            {/* Collapsed Left Floating Quick-Expand Pill */}
+            {!isLeftPanelOpen && (
+              <button
+                onClick={() => {
+                  toggleLeftPanel(true);
+                  setTimeout(() => window.dispatchEvent(new Event('resize')), 250);
+                }}
+                className="absolute top-3 left-3 z-30 px-2.5 py-1.5 bg-[#0D1522]/95 hover:bg-[#1E2C3F] border border-[#1E2C3F] hover:border-[#2DD4BF] text-slate-200 text-xs font-mono font-bold flex items-center space-x-1.5 backdrop-blur-md shadow-xl rounded-sm transition-all cursor-pointer group"
+                title="Expand SAR Telemetry Panel (Hotkey: [ )"
+              >
+                <ChevronRight className="w-3.5 h-3.5 text-[#2DD4BF] group-hover:translate-x-0.5 transition-transform" />
+                <span>SAR TELEMETRY</span>
+                <span className="text-[9px] text-slate-500 font-mono ml-1">[</span>
+              </button>
+            )}
+
+            {/* Center Hero Column: MapLibre Tactical Canvas */}
             <div className="flex-1 h-full relative min-w-0">
               <TacticalMap />
               <PhysicsInspector />
             </div>
 
-            {/* Right Column (26%): Attributed Suspects Leaderboard */}
-            <div className="w-[26%] min-w-[300px] max-w-[400px] h-full shrink-0">
-              <SuspectLeaderboard />
+            {/* Collapsed Right Floating Quick-Expand Pill */}
+            {!isRightPanelOpen && (
+              <button
+                onClick={() => {
+                  toggleRightPanel(true);
+                  setTimeout(() => window.dispatchEvent(new Event('resize')), 250);
+                }}
+                className="absolute top-3 right-3 z-30 px-2.5 py-1.5 bg-[#0D1522]/95 hover:bg-[#1E2C3F] border border-[#1E2C3F] hover:border-[#2DD4BF] text-slate-200 text-xs font-mono font-bold flex items-center space-x-1.5 backdrop-blur-md shadow-xl rounded-sm transition-all cursor-pointer group"
+                title="Expand Attributed Suspects Panel (Hotkey: ] )"
+              >
+                <span className="text-[9px] text-slate-500 font-mono mr-1">]</span>
+                <span>ATTRIBUTED SUSPECTS</span>
+                <ChevronLeft className="w-3.5 h-3.5 text-[#2DD4BF] group-hover:-translate-x-0.5 transition-transform" />
+              </button>
+            )}
+
+            {/* Right Suspect Leaderboard HUD Panel (Collapsible, Smooth slide) */}
+            <div
+              className={`transition-all duration-300 ease-in-out h-full shrink-0 relative z-10 flex ${
+                isRightPanelOpen ? 'w-[320px] lg:w-[360px] xl:w-[390px]' : 'w-0'
+              }`}
+            >
+              <div className="w-[320px] lg:w-[360px] xl:w-[390px] h-full overflow-hidden">
+                <SuspectLeaderboard
+                  onCollapse={() => {
+                    toggleRightPanel(false);
+                    setTimeout(() => window.dispatchEvent(new Event('resize')), 250);
+                  }}
+                />
+              </div>
             </div>
           </div>
 
@@ -118,9 +211,9 @@ export const AppShell: React.FC = () => {
                   <span className="w-2 h-2 rounded-full bg-[#2DD4BF] animate-pulse" />
                   <span className="font-mono text-xs font-bold text-[#2DD4BF] tracking-wider uppercase">
                     {activeScreen === 'scenarios' && 'Incident Scenario Archive'}
-                    {activeScreen === 'reports' && 'Admiralty Court Evidence Archive & Audit Ledger'}
+                    {activeScreen === 'reports' && isAdmiraltyEnabled() && 'Admiralty Court Evidence Archive & Audit Ledger'}
                     {activeScreen === 'governance' && 'Model Governance & Checkpoint Benchmarks'}
-                    {activeScreen === 'surveillance' && 'Satellite Tasking & Intercept Radar'}
+                    {activeScreen === 'surveillance' && isTaskingEnabled() && 'Satellite Tasking & Intercept Radar'}
                     {activeScreen === 'vessels' && 'Vessel Registry & 4D Trajectories'}
                   </span>
                 </div>
@@ -134,11 +227,20 @@ export const AppShell: React.FC = () => {
 
               {/* Drawer Body Screen */}
               <div className="flex-1 overflow-hidden">
-                {activeScreen === 'scenarios' && <ScenarioPickerScreen />}
-                {activeScreen === 'reports' && <ReportsScreen />}
-                {activeScreen === 'governance' && <ModelGovernanceScreen />}
-                {activeScreen === 'surveillance' && <LiveSurveillanceScreen />}
-                {activeScreen === 'vessels' && <VesselsScreen />}
+                <Suspense
+                  fallback={
+                    <div className="h-full w-full flex items-center justify-center p-8 bg-[#060B11] font-mono text-xs text-slate-400 space-x-2">
+                      <div className="w-4 h-4 border-2 border-[#2DD4BF] border-t-transparent rounded-full animate-spin" />
+                      <span>INITIALIZING TACTICAL MODULE...</span>
+                    </div>
+                  }
+                >
+                  {activeScreen === 'scenarios' && <ScenarioPickerScreen />}
+                  {activeScreen === 'reports' && isAdmiraltyEnabled() && <ReportsScreen />}
+                  {activeScreen === 'governance' && <ModelGovernanceScreen />}
+                  {activeScreen === 'surveillance' && isTaskingEnabled() && <LiveSurveillanceScreen />}
+                  {activeScreen === 'vessels' && <VesselsScreen />}
+                </Suspense>
               </div>
             </div>
           </>

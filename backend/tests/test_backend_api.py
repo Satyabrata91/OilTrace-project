@@ -1,5 +1,5 @@
 """
-backend/tests/test_backend_api.py — Comprehensive Forensic Test Suite (SIH26143)
+backend/tests/test_backend_api.py — Comprehensive Forensic Test Suite
 
 Tests all OilTrace backend REST endpoints, WebSocket streaming, and SSE pipelines
 with 100% test coverage and strict validation against schemas.md (v2.0).
@@ -338,6 +338,18 @@ class TestOilTraceBackendAPI(unittest.TestCase):
             (v_gujarat["current"]["bearing_deg"], v_gujarat["wind"]["bearing_deg"]),
             "Metocean vectors across distinct regional scenarios must not be identical static fallbacks!"
         )
+
+    def test_surveillance_satellite_passes(self):
+        """Verifies /api/surveillance/satellite-passes endpoint returns 200 with schema compliance."""
+        resp = self.client.get("/api/surveillance/satellite-passes?lon=72.4200&lat=18.8200")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertIn("spill_id", data)
+        self.assertIn("target_centroid", data)
+        self.assertIn("passes", data)
+        self.assertIn("scheduled_passes", data)
+        self.assertEqual(len(data["target_centroid"]), 2)
+        self.assertGreater(len(data["scheduled_passes"]), 0)
 
 
 if __name__ == "__main__":

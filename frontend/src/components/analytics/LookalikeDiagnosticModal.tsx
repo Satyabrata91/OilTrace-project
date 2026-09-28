@@ -15,30 +15,37 @@ export const LookalikeDiagnosticModal: React.FC<LookalikeDiagnosticModalProps> =
   const [selectedTransect, setSelectedTransect] = useState<'observed' | 'biogenic_lookalike' | 'low_wind'>('observed');
   const [copied, setCopied] = useState(false);
 
-  if (!isOpen) return null;
+  if (!isOpen || !detection) return null;
 
   const isSuppressed = detection.lookalike_suppressed;
-  const dampingDrop = detection.thickness_class === 'thick' ? -8.6 : detection.thickness_class === 'thin' ? -6.2 : -4.1;
-  const seaLevelDb = -12.2;
-  const centerDb = seaLevelDb + dampingDrop;
+  const dampingDrop = detection.damping_index_db ?? (detection.thickness_class === 'thick' ? -8.6 : detection.thickness_class === 'thin' ? -6.2 : -4.1);
+  const seaLevelDb = detection.radar_metrics?.ambient_sea_vv_db ?? -12.2;
+  const centerDb = detection.radar_metrics?.slick_core_vv_db ?? (seaLevelDb - Math.abs(dampingDrop));
 
-  const transectPoints = [
-    { x: -5, db: seaLevelDb + 0.1, label: 'Clean Sea' },
-    { x: -4, db: seaLevelDb - 0.2, label: 'Clean Sea' },
-    { x: -3, db: seaLevelDb - 0.4, label: 'Edge Sheen' },
-    { x: -2, db: seaLevelDb + dampingDrop * 0.55, label: 'Sheen Inflow' },
-    { x: -1, db: seaLevelDb + dampingDrop * 0.85, label: 'Core Slick' },
-    { x: 0, db: centerDb, label: 'Center Peak Damping' },
-    { x: 1, db: seaLevelDb + dampingDrop * 0.88, label: 'Core Slick' },
-    { x: 2, db: seaLevelDb + dampingDrop * 0.52, label: 'Sheen Outflow' },
-    { x: 3, db: seaLevelDb - 0.5, label: 'Edge Sheen' },
-    { x: 4, db: seaLevelDb - 0.1, label: 'Clean Sea' },
-    { x: 5, db: seaLevelDb + 0.2, label: 'Clean Sea' },
-  ];
+  const realTransect = detection.transect;
+  const transectPoints = (realTransect?.profile && realTransect.profile.length > 5)
+    ? realTransect.profile.map((dbVal, idx) => ({
+        x: realTransect.distance_m?.[idx] ? Number((realTransect.distance_m[idx] / 1000).toFixed(2)) : (idx - 10) * 0.5,
+        db: dbVal,
+        label: realTransect.labels?.[idx] ?? (idx === 10 ? 'Center Peak Damping' : Math.abs(idx - 10) < 4 ? 'Core Slick' : 'Clean Sea'),
+      }))
+    : [
+        { x: -5, db: seaLevelDb + 0.1, label: 'Clean Sea' },
+        { x: -4, db: seaLevelDb - 0.2, label: 'Clean Sea' },
+        { x: -3, db: seaLevelDb - 0.4, label: 'Edge Sheen' },
+        { x: -2, db: seaLevelDb + dampingDrop * 0.55, label: 'Sheen Inflow' },
+        { x: -1, db: seaLevelDb + dampingDrop * 0.85, label: 'Core Slick' },
+        { x: 0, db: centerDb, label: 'Center Peak Damping' },
+        { x: 1, db: seaLevelDb + dampingDrop * 0.88, label: 'Core Slick' },
+        { x: 2, db: seaLevelDb + dampingDrop * 0.52, label: 'Sheen Outflow' },
+        { x: 3, db: seaLevelDb - 0.5, label: 'Edge Sheen' },
+        { x: 4, db: seaLevelDb - 0.1, label: 'Clean Sea' },
+        { x: 5, db: seaLevelDb + 0.2, label: 'Clean Sea' },
+      ];
 
   const biogenicPoints = transectPoints.map((p) => ({
     x: p.x,
-    db: p.x >= -2 && p.x <= 2 ? seaLevelDb - 2.1 : seaLevelDb + (Math.sin(p.x) * 0.3),
+    db: Math.abs(p.x) <= 2 ? seaLevelDb - 2.1 : seaLevelDb + (Math.sin(p.x) * 0.3),
   }));
 
   const lowWindPoints = transectPoints.map((p) => ({
@@ -53,7 +60,8 @@ export const LookalikeDiagnosticModal: React.FC<LookalikeDiagnosticModalProps> =
     : lowWindPoints;
 
   const handleCopyDiagnostic = () => {
-    const diagnosticText = `[OilTrace SAR Diagnostic] Scene: ${detection.source_scene_id} | Damping: ${dampingDrop} dB | Oil Conf: ${(detection.oil_confidence * 100).toFixed(1)}% | Class: ${detection.thickness_class.toUpperCase()} | Lookalike Suppressed: ${isSuppressed}`;
+    const windSpeedVal = (detection.lookalike_diagnostic?.wind_speed_ms ?? 5.8).toFixed(1);
+    const diagnosticText = `[OilTrace SAR Diagnostic] Mode: ${selectedTransect.toUpperCase()} | Scene: ${detection.source_scene_id} | Centroid: [${detection.centroid[0].toFixed(4)}, ${detection.centroid[1].toFixed(4)}] | Damping: ${dampingDrop} dB | Oil Conf: ${(detection.oil_confidence * 100).toFixed(1)}% | Class: ${detection.thickness_class.toUpperCase()} | Lookalike Suppressed: ${isSuppressed} | Heading: ${detection.principal_axis_deg !== undefined ? `${detection.principal_axis_deg.toFixed(1)}° True` : '104.7° True'} | Wind: ${windSpeedVal} m/s (Optimal Bragg: 2.0–12.0 m/s)`;
     navigator.clipboard.writeText(diagnosticText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -256,19 +264,49 @@ export const LookalikeDiagnosticModal: React.FC<LookalikeDiagnosticModalProps> =
               <div className='text-slate-200 font-semibold'>VV (Vertical-Vertical) Co-pol</div>
 
               <div className='text-slate-400'>Surface Wind at Incident:</div>
-              <div className='text-slate-200 font-semibold'>5.8 m/s (Optimal Bragg regime: 3–12 m/s)</div>
+              <div className='text-slate-200 font-semibold'>
+                {selectedTransect === 'observed'
+                  ? `${(detection.lookalike_diagnostic?.wind_speed_ms ?? 5.8).toFixed(1)} m/s (Optimal Bragg regime: 2.0–12.0 m/s)`
+                  : selectedTransect === 'biogenic_lookalike'
+                  ? '6.2 m/s (Optimal Bragg regime: 2.0–12.0 m/s)'
+                  : '1.4 m/s (Calm regime: < 2.0 m/s - Specular reflection)'}
+              </div>
 
               <div className='text-slate-400'>Detection Source Scene:</div>
-              <div className='text-slate-200 font-semibold truncate'>{detection.source_scene_id}</div>
+              <div className='text-slate-200 font-semibold truncate'>
+                {selectedTransect === 'observed' ? detection.source_scene_id : `${detection.source_scene_id}_SYNTH_REF`}
+              </div>
 
               <div className='text-slate-400'>Centroid Coordinates:</div>
               <div className='text-slate-200 font-semibold'>
                 {detection.centroid[0].toFixed(4)}°E, {detection.centroid[1].toFixed(4)}°N
               </div>
 
+              <div className='text-slate-400'>Principal Axis Heading:</div>
+              <div className='text-[#2DD4BF] font-semibold'>
+                {selectedTransect === 'observed'
+                  ? (detection.principal_axis_deg !== undefined ? `${detection.principal_axis_deg.toFixed(1)}° True` : '104.7° True')
+                  : selectedTransect === 'biogenic_lookalike'
+                  ? 'N/A (Diffuse circular film)'
+                  : 'N/A (Global specular calm)'}
+              </div>
+
               <div className='text-slate-400'>Slick Area & Thickness:</div>
               <div className='text-slate-200 font-semibold'>
-                {detection.area_km2.toFixed(2)} km² ({detection.thickness_class.toUpperCase()})
+                {selectedTransect === 'observed'
+                  ? `${detection.area_km2.toFixed(2)} km² (${detection.thickness_class.toUpperCase()})`
+                  : selectedTransect === 'biogenic_lookalike'
+                  ? '1.20 km² (SHEEN - Monomolecular)'
+                  : '18.40 km² (METEOROLOGICAL CALM)'}
+              </div>
+
+              <div className='text-slate-400'>Bragg Wave Attenuation:</div>
+              <div className='text-slate-200 font-semibold'>
+                {selectedTransect === 'observed'
+                  ? `${dampingDrop.toFixed(1)} dB (Ambient Sea vs Slick Core)`
+                  : selectedTransect === 'biogenic_lookalike'
+                  ? '1.8 dB (Fails -3.5 dB Mineral Threshold)'
+                  : '7.5 dB (Calm Surface Attenuation)'}
               </div>
             </div>
           </div>

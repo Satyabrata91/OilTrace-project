@@ -27,6 +27,16 @@ export interface SlickDetection {
   source_scene_id: string;
   lookalike_suppressed: boolean;
   data_provenance: 'real_detector' | 'real_uploaded_fixture';  // NEVER 'synthetic' for this object
+
+  // Publication-Grade Extended Telemetry
+  principal_axis_deg?: number;
+  damping_index_db?: number;
+  polarization_ratio_db?: number;
+  lookalike_diagnostic?: Record<string, any>;
+  confidence_bands?: Record<string, any>;
+  transect?: Record<string, any>;
+  radar_metrics?: Record<string, any>;
+  stage1_confidence?: number;
 }
 
 // ============================================================================

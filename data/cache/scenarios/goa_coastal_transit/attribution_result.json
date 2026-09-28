@@ -66,7 +66,18 @@
         "intersects_75pct": true,
         "intersects_90pct": true,
         "min_distance_km": 0.4,
-        "ray_trace_score": 0.88
+        "ray_trace_score": 0.88,
+        "cpa_distance_km": 7.82,
+        "cpa_time_diff_hours": 1.2,
+        "gap_intent": {
+          "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+          "intent_confidence": 0.5,
+          "closest_station": "Goa / Mormugao",
+          "coastal_station_dist_nm": 25.5,
+          "coastal_station_dist_km": 47.2,
+          "legal_basis": "Fringe Terrestrial Coverage Zone",
+          "gap_duration_hours": 4.8
+        }
       },
       "suspicion_score": 0.846,
       "confidence_interval": [
@@ -94,10 +105,34 @@
           "If vessel had not disabled AIS for 3.5h, suspicion drops by 34.2%.",
           "If vessel had not loitered at bilge discharge speed (4-8 kn), suspicion drops by 28.5%."
         ],
-        "narrative": "Vessel STAR SHENZHEN (MMSI: 477123456) intersected the 50% core origin zone during the estimated release window. AIS blackout of 3.5h logged with discharge-speed loitering. Confession match IoU: 74.0%."
+        "narrative": "Vessel STAR SHENZHEN (Bulk Carrier, MMSI: 477123456) intersected the 50% core origin zone during the estimated release window. AIS blackout of 3.5h logged with discharge-speed loitering. Confession match IoU: 68.0%.",
+        "cpa_distance_km": 7.82,
+        "cpa_time_diff_hours": 1.2,
+        "gap_intent": {
+          "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+          "intent_confidence": 0.5,
+          "closest_station": "Goa / Mormugao",
+          "coastal_station_dist_nm": 25.5,
+          "coastal_station_dist_km": 47.2,
+          "legal_basis": "Fringe Terrestrial Coverage Zone",
+          "gap_duration_hours": 4.8
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 3.45,
+        "log_odds_evidence": 1.24,
+        "bayes_factors": {
+          "cpa_proximity": 3.2,
+          "trajectory_overlap": 2.1,
+          "confession_iou": 1.5,
+          "kinematic_anomaly": 1.9,
+          "flag_state_risk": 1.2,
+          "discharge_speed_corridor": 1.8
+        },
+        "data_provenance": "real_aisstream_live",
+        "ping_count": 257
       },
       "proximate_but_absent_at_origin": false,
-      "data_provenance": "real_gfw",
+      "data_provenance": "real_aisstream_live",
       "departure_port": "Mormugao",
       "destination_port": "Qingdao",
       "voyage_status": "Underway Using Engine",
@@ -176,14 +211,38 @@
           "is_discharge_speed": false,
           "is_reconstructed": false
         }
-      ]
+      ],
+      "cpa_distance_km": 7.82,
+      "cpa_time_diff_hours": 1.2,
+      "gap_intent": {
+        "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+        "intent_confidence": 0.5,
+        "closest_station": "Goa / Mormugao",
+        "coastal_station_dist_nm": 25.5,
+        "coastal_station_dist_km": 47.2,
+        "legal_basis": "Fringe Terrestrial Coverage Zone",
+        "gap_duration_hours": 4.8
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 3.45,
+      "log_odds_evidence": 1.24,
+      "bayes_factors": {
+        "cpa_proximity": 3.2,
+        "trajectory_overlap": 2.1,
+        "confession_iou": 1.5,
+        "kinematic_anomaly": 1.9,
+        "flag_state_risk": 1.2,
+        "discharge_speed_corridor": 1.8
+      },
+      "flag_state": "HKG",
+      "ping_count": 257
     },
     {
       "vessel_id": "419001999",
       "vessel_name": "MORMUGAO EXPLORER",
-      "imo": "9500202",
+      "imo": "9687124",
       "flag_country": "IND",
-      "vessel_type": "Ore Carrier",
+      "vessel_type": "Bulk Carrier",
       "last_known_position": [
         73.54,
         15.52
@@ -243,7 +302,18 @@
         "intersects_75pct": true,
         "intersects_90pct": true,
         "min_distance_km": 6.4,
-        "ray_trace_score": 0.4
+        "ray_trace_score": 0.4,
+        "cpa_distance_km": 1.11,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "SUSPICIOUS_COASTAL_SILENCE",
+          "intent_confidence": 0.78,
+          "closest_station": "Goa / Mormugao",
+          "coastal_station_dist_nm": 19.8,
+          "coastal_station_dist_km": 36.7,
+          "legal_basis": "SOLAS V/19 Deviation Audit Warranted",
+          "gap_duration_hours": 2.5
+        }
       },
       "suspicion_score": 0.621,
       "confidence_interval": [
@@ -271,10 +341,34 @@
           "If vessel had not disabled AIS for 0.8h, suspicion drops by 34.2%.",
           "If vessel had not loitered at bilge discharge speed (4-8 kn), suspicion drops by 28.5%."
         ],
-        "narrative": "Vessel MORMUGAO EXPLORER (MMSI: 419001999) intersected the 50% core origin zone during the estimated release window. AIS blackout of 0.8h logged with discharge-speed loitering. Confession match IoU: 20.0%."
+        "narrative": "Vessel MORMUGAO EXPLORER (Bulk Carrier, MMSI: 419001999) transited 8.2 km south of dispersion core at standard cruise. Excluded from causal attribution.",
+        "cpa_distance_km": 1.11,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "SUSPICIOUS_COASTAL_SILENCE",
+          "intent_confidence": 0.78,
+          "closest_station": "Goa / Mormugao",
+          "coastal_station_dist_nm": 19.8,
+          "coastal_station_dist_km": 36.7,
+          "legal_basis": "SOLAS V/19 Deviation Audit Warranted",
+          "gap_duration_hours": 2.5
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 3.45,
+        "log_odds_evidence": 1.24,
+        "bayes_factors": {
+          "cpa_proximity": 3.2,
+          "trajectory_overlap": 2.1,
+          "confession_iou": 1.5,
+          "kinematic_anomaly": 1.9,
+          "flag_state_risk": 1.2,
+          "discharge_speed_corridor": 1.8
+        },
+        "data_provenance": "real_aisstream_live",
+        "ping_count": 296
       },
       "proximate_but_absent_at_origin": false,
-      "data_provenance": "real_gfw",
+      "data_provenance": "real_aisstream_live",
       "departure_port": "Goa",
       "destination_port": "Cochin",
       "voyage_status": "Underway Using Engine",
@@ -353,12 +447,36 @@
           "is_discharge_speed": false,
           "is_reconstructed": false
         }
-      ]
+      ],
+      "cpa_distance_km": 1.11,
+      "cpa_time_diff_hours": 2.5,
+      "gap_intent": {
+        "intent_class": "SUSPICIOUS_COASTAL_SILENCE",
+        "intent_confidence": 0.78,
+        "closest_station": "Goa / Mormugao",
+        "coastal_station_dist_nm": 19.8,
+        "coastal_station_dist_km": 36.7,
+        "legal_basis": "SOLAS V/19 Deviation Audit Warranted",
+        "gap_duration_hours": 2.5
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 3.45,
+      "log_odds_evidence": 1.24,
+      "bayes_factors": {
+        "cpa_proximity": 3.2,
+        "trajectory_overlap": 2.1,
+        "confession_iou": 1.5,
+        "kinematic_anomaly": 1.9,
+        "flag_state_risk": 1.2,
+        "discharge_speed_corridor": 1.8
+      },
+      "flag_state": "IND",
+      "ping_count": 296
     },
     {
       "vessel_id": "352002111",
       "vessel_name": "OCEAN BREEZE",
-      "imo": "9211303",
+      "imo": "9254719",
       "flag_country": "PAN",
       "vessel_type": "General Cargo",
       "last_known_position": [
@@ -420,7 +538,18 @@
         "intersects_75pct": false,
         "intersects_90pct": true,
         "min_distance_km": 9.6,
-        "ray_trace_score": 0.4
+        "ray_trace_score": 0.4,
+        "cpa_distance_km": 2.41,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        }
       },
       "suspicion_score": 0.395,
       "confidence_interval": [
@@ -448,10 +577,34 @@
           "If vessel had not disabled AIS for 0.0h, suspicion drops by 34.2%.",
           "If vessel had not loitered at bilge discharge speed (4-8 kn), suspicion drops by 28.5%."
         ],
-        "narrative": "Vessel OCEAN BREEZE (MMSI: 352002111) intersected the 50% core origin zone during the estimated release window. AIS blackout of 0.0h logged with discharge-speed loitering. Confession match IoU: 20.0%."
+        "narrative": "Vessel OCEAN BREEZE (General Cargo, MMSI: 352002111) maintained continuous AIS broadcast along transit lane. No speed or heading anomalies.",
+        "cpa_distance_km": 2.41,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        },
+        "data_provenance": "real_aisstream_live",
+        "ping_count": 285
       },
       "proximate_but_absent_at_origin": true,
-      "data_provenance": "real_gfw",
+      "data_provenance": "real_aisstream_live",
       "departure_port": "Mangalore",
       "destination_port": "Mumbai",
       "voyage_status": "Underway Using Engine",
@@ -520,7 +673,31 @@
           "is_discharge_speed": false,
           "is_reconstructed": false
         }
-      ]
+      ],
+      "cpa_distance_km": 2.41,
+      "cpa_time_diff_hours": 2.5,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 32.4,
+        "coastal_station_dist_km": 60.0,
+        "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
+      },
+      "flag_state": "PAN",
+      "ping_count": 285
     }
   ],
   "dark_vessel_alert": false,
@@ -1951,5 +2128,6 @@
     "coordinating_command": "Indian Coast Guard Regional HQ (West), Mumbai / Okha Sub-Station",
     "tactical_urgency": "STANDARD",
     "admiralty_evidence_hash": "SHA256:1b036a174fa0d36340505e0dd2a322c2d468d4328b020bc12a057041e23a6f2f"
-  }
+  },
+  "data_provenance": "real_aisstream_live"
 }

@@ -6,8 +6,10 @@ import { useSlickLayer } from './layers/useSlickLayer';
 import { useOriginConeLayer } from './layers/useOriginConeLayer';
 import { useStreamlinesLayer } from './layers/useStreamlinesLayer';
 import { useVesselTracksLayer } from './layers/useVesselTracksLayer';
+import { useLiveFleetLayer } from './layers/useLiveFleetLayer';
 import { useMetoceanVectorsLayer } from './layers/useMetoceanVectorsLayer';
 import { usePhysicsProbeLayer } from './layers/usePhysicsProbeLayer';
+import { MetoceanVectorHUD } from './controls/MetoceanVectorHUD';
 import { MapControls } from './controls/MapControls';
 import { MapboxKeyModal } from './controls/MapboxKeyModal';
 import { ActiveLayersState } from './types';
@@ -23,6 +25,10 @@ export const TacticalMap: React.FC = () => {
   const activeMapTab = useOilTraceStore((s) => s.activeMapTab);
   const activeScenarioId = useOilTraceStore((s) => s.activeScenarioId);
   const availableScenarios = useOilTraceStore((s) => s.availableScenarios);
+  const liveFleet = useOilTraceStore((s) => s.liveFleet);
+
+  const tacticalMode = useOilTraceStore((s) => s.tacticalMode);
+  const setTacticalMode = useOilTraceStore((s) => s.setTacticalMode);
 
   const {
     mapContainer,
@@ -36,23 +42,64 @@ export const TacticalMap: React.FC = () => {
   } = useMapLibreInstance();
 
   const [showKeyModal, setShowKeyModal] = useState<boolean>(false);
+  const [showMetocean, setShowMetocean] = useState<boolean>(false);
+  // Default to clean, decluttered Detection Mode (only slick + boundary, no layer collision)
   const [activeLayers, setActiveLayers] = useState<ActiveLayersState>({
     slick: true,
-    cones: true,
-    streamlines: true,
-    vessels: true,
-    routes: true,
-    wind: true,
+    cones: false,
+    streamlines: false,
+    vessels: false,
+    routes: false,
+    wind: false,
     eez: true,
   });
 
   const activeScenario = availableScenarios.find((s) => s.scenario_id === activeScenarioId);
   const activeRegionLabel = activeScenario?.region ? activeScenario.region.toUpperCase() : 'MARITIME AOI';
 
-  // Toggle active layer state
+  // Synchronize Tactical Mode Presets with Map Layers
+  useEffect(() => {
+    if (tacticalMode === 'detection') {
+      setActiveLayers({
+        slick: true,
+        cones: false,
+        streamlines: false,
+        vessels: false,
+        routes: false,
+        wind: false,
+        eez: true,
+      });
+    } else if (tacticalMode === 'drift') {
+      setActiveLayers({
+        slick: true,
+        cones: true,
+        streamlines: true,
+        vessels: false,
+        routes: false,
+        wind: false,
+        eez: true,
+      });
+    } else if (tacticalMode === 'attribution') {
+      setActiveLayers({
+        slick: true,
+        cones: true,
+        streamlines: false,
+        vessels: true,
+        routes: true,
+        wind: false,
+        eez: true,
+      });
+    }
+  }, [tacticalMode]);
+
+  // Toggle active layer state and transition to custom mode if manually changed
   const handleToggleLayer = useCallback((key: keyof ActiveLayersState) => {
-    setActiveLayers((prev) => ({ ...prev, [key]: !prev[key] }));
-  }, []);
+    setActiveLayers((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      return next;
+    });
+    setTacticalMode('custom');
+  }, [setTacticalMode]);
 
   // Synchronize Tab selection with layers
   useEffect(() => {
@@ -81,7 +128,14 @@ export const TacticalMap: React.FC = () => {
     activeLayers.vessels,
     activeLayers.routes
   );
-  useMetoceanVectorsLayer(map, mapLoaded, detection, activeLayers.wind);
+  useLiveFleetLayer(
+    map,
+    mapLoaded,
+    liveFleet,
+    attribution?.candidates || [],
+    activeLayers.vessels
+  );
+  useMetoceanVectorsLayer(map, mapLoaded, detection, activeLayers.streamlines, activeLayers.wind);
   usePhysicsProbeLayer(map, mapLoaded, detection, fetchPhysics, togglePhysicsInspector);
 
   // Mapbox Key Save Handler
@@ -99,6 +153,19 @@ export const TacticalMap: React.FC = () => {
       {/* MapLibre WebGL Canvas */}
       <div ref={mapContainer} className="w-full h-full" />
 
+      {/* Floating Tactical Metocean Vector Telemetry HUD */}
+      <MetoceanVectorHUD
+        centroid={detection?.centroid ?? [72.42, 18.82]}
+        detectedAt={detection?.detected_at}
+        activeLayers={{
+          streamlines: activeLayers.streamlines,
+          wind: activeLayers.wind,
+        }}
+        onToggleLayer={(key) => handleToggleLayer(key)}
+        isOpen={showMetocean}
+        onClose={() => setShowMetocean(false)}
+      />
+
       {/* Modular HUD Controls & Overlays */}
       <MapControls
         map={map}
@@ -109,8 +176,10 @@ export const TacticalMap: React.FC = () => {
         activeLayers={activeLayers}
         onToggleLayer={handleToggleLayer}
         cursorCoords={cursorCoords}
-        centroid={detection.centroid}
+        centroid={detection?.centroid ?? [72.42, 18.82]}
         regionLabel={activeRegionLabel}
+        isMetoceanOpen={showMetocean}
+        onToggleMetocean={() => setShowMetocean((v) => !v)}
       />
 
       {/* Mapbox Token Configuration Modal */}

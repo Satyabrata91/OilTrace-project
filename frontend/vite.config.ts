@@ -55,7 +55,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'maplibre-vendor': ['maplibre-gl'],
-          'export-vendor': ['html2canvas', 'dompurify'],
+          'export-vendor': ['jspdf', 'jspdf-autotable'],
           'ui-vendor': ['lucide-react'],
         },
       },

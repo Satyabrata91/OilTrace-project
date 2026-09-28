@@ -1,5 +1,5 @@
 """
-backend/app/routers/reports.py — SIH26143
+backend/app/routers/reports.py — Admiralty Evidence Reporting Router
 
 Reports Router:
 Generates and serves official, publication-quality multi-page Admiralty Forensics PDF reports
@@ -90,12 +90,14 @@ async def generate_report(payload: dict, request: Request):
     }
 
     # Generate the actual multi-page PDF on disk via threadpool
+    lead_mmsi = str(payload.get("lead_mmsi")) if payload.get("lead_mmsi") else None
     pdf_path = await run_in_threadpool(
         generate_admiralty_pdf_report,
         spill_id=spill_id,
         scenario_data=scenario_context,
         attribution_data=attr_data,
         out_dir=REPORTS_DIR,
+        lead_mmsi=lead_mmsi,
     )
 
     pdf_filename = Path(pdf_path).name
@@ -138,6 +140,7 @@ async def get_report_metadata(spill_id: str) -> dict:
 
 
 @router.get("/reports/{filename}")
+@router.get("/api/reports/{filename}")
 async def serve_report_pdf(filename: str):
     """Serves a previously generated PDF file by filename."""
     file_path = REPORTS_DIR / filename

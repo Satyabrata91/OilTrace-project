@@ -114,7 +114,6 @@ def test_positive_sample(detector: OilSpillDetector) -> dict:
         f"oil_confidence={geojson['oil_confidence']:.4f}, "
         f"execution_time_seconds={result['execution_time_seconds']:.2f}"
     )
-    return geojson
 
 
 def test_negative_sample(detector: OilSpillDetector) -> None:

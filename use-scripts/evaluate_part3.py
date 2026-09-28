@@ -161,14 +161,15 @@ def predict_full_scene(model, image_path: str, device: torch.device,
     tile written silently win at seams.
     """
     image = tifffile.imread(image_path)
+    image = ensure_sar_channels(image)
     image = percentile_normalize(image)
-    scene_size = image.shape[0]
+    h, w = image.shape[:2]
 
-    row_starts = _tile_starts(scene_size, tile_size, stride)
-    col_starts = _tile_starts(scene_size, tile_size, stride)
+    row_starts = _tile_starts(h, tile_size, stride)
+    col_starts = _tile_starts(w, tile_size, stride)
 
-    prob_accum = np.zeros((scene_size, scene_size), dtype=np.float32)
-    count_accum = np.zeros((scene_size, scene_size), dtype=np.float32)
+    prob_accum = np.zeros((h, w), dtype=np.float32)
+    count_accum = np.zeros((h, w), dtype=np.float32)
 
     for r in row_starts:
         for c in col_starts:
@@ -183,9 +184,32 @@ def predict_full_scene(model, image_path: str, device: torch.device,
     return prob_accum / np.maximum(count_accum, 1e-6)
 
 
+def ensure_sar_channels(image: np.ndarray) -> np.ndarray:
+    """Ensures the input image is an (H, W, 2) float32 array matching the
+    dual-polarization (VV, VH) expected by the ResNet34 and U-Net checkpoints.
+    - If 2D (H, W), duplicates channel to (H, W, 2) (single-pol proxy).
+    - If (H, W, 1), duplicates channel to (H, W, 2).
+    - If (H, W, C >= 2), takes the first 2 channels (VV, VH).
+    """
+    if not isinstance(image, np.ndarray):
+        image = np.asarray(image)
+
+    if image.ndim == 2:
+        image = np.stack([image, image], axis=-1)
+    elif image.ndim == 3:
+        if image.shape[2] == 1:
+            image = np.concatenate([image, image], axis=-1)
+        elif image.shape[2] > 2:
+            image = image[:, :, :2]
+    else:
+        raise ValueError(f"Unsupported image dimensions: ndim={image.ndim}")
+
+    return image.astype(np.float32)
+
+
 @torch.no_grad()
 def predict_full_scene_wholescene(model, image_path: str, device: torch.device,
-                                   despeckle: bool = False) -> np.ndarray:
+                                  despeckle: bool = False) -> np.ndarray:
     """Whole-scene counterpart to predict_full_scene() above, matching
     train_unet_wholescene.py / whole_scene_dataset.py's input pipeline:
     downsample the full scene to WHOLE_SCENE_SIZE x WHOLE_SCENE_SIZE
@@ -203,7 +227,8 @@ def predict_full_scene_wholescene(model, image_path: str, device: torch.device,
     sees a different input distribution than it was trained on.
     """
     image = tifffile.imread(image_path)
-    native_size = image.shape[0]
+    image = ensure_sar_channels(image)
+    native_h, native_w = image.shape[:2]
     if despeckle:
         image = lee_filter(image)
     image = percentile_normalize(image)
@@ -215,7 +240,8 @@ def predict_full_scene_wholescene(model, image_path: str, device: torch.device,
     tile_t = tile_t.unsqueeze(0).to(device)
 
     probs_small = _tta_predict_tile(model, tile_t, device)  # (WHOLE_SCENE_SIZE, WHOLE_SCENE_SIZE)
-    probs_native = cv2.resize(probs_small, (native_size, native_size), interpolation=cv2.INTER_LINEAR)
+    # OpenCV cv2.resize dsize expects (width, height)
+    probs_native = cv2.resize(probs_small, (native_w, native_h), interpolation=cv2.INTER_LINEAR)
     return probs_native
 
 
@@ -228,6 +254,7 @@ def _classify_scene(classifier_model, image_path: str, device: torch.device) -> 
     forward pass per scene.
     """
     image = tifffile.imread(image_path)
+    image = ensure_sar_channels(image)
     image = percentile_normalize(image)
     h, w = image.shape[:2]
     classify_size = 256

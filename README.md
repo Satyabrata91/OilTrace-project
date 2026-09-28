@@ -4,10 +4,10 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com/)
 [![React 18](https://img.shields.io/badge/React-18.3+-61DAFB.svg)](https://react.dev/)
 [![MapLibre GL](https://img.shields.io/badge/MapLibre%20GL-4.7+-0078A8.svg)](https://maplibre.org/)
-[![Tests](https://img.shields.io/badge/Tests-29%2F29%20Passing-brightgreen.svg)]()
-[![Status](https://img.shields.io/badge/Status-Defense%20Grade%20%2F%20Operational-success.svg)]()
+[![Tests](https://img.shields.io/badge/Tests-78%2F78%20Passing-brightgreen.svg)]()
+[![Status](https://img.shields.io/badge/Status-Research%20Grade%20%2F%20Operational-success.svg)]()
 
-> **SIH26143 — NTRO Problem Statement:** Automated Detection, Hydrodynamic Drift Hindcasting, and Dark-Vessel AIS Attribution of Marine Oil Slicks from Satellite SAR Imagery.
+> **Automated Detection, Hydrodynamic Drift Hindcasting, and Dark-Vessel AIS Attribution of Marine Oil Slicks from Satellite SAR Imagery.**
 
 ---
 
@@ -33,7 +33,7 @@ OilTrace/
 │   ├── live_ais_daemon.py      # Persistent WebSocket listener ingesting live AIS into SQLite WAL
 │   ├── route_reconstruction.py # 4D dead reckoning across AIS gaps with GLORYS current forcing
 │   ├── scorer.py               # Fused multi-factor attribution engine & Isolation Forest
-│   └── test_offline_fixtures.py# Standalone unit test suite (11/11 tests pass)
+│   └── test_offline_fixtures.py# Standalone unit test suite (12/12 fixture tests pass)
 ├── backend/                    # FastAPI microservice & forensic reporting engine
 │   ├── app/
 │   │   ├── main.py             # Server application entry point, CORS, and lifecycle hooks
@@ -41,14 +41,14 @@ OilTrace/
 │   │   ├── reports/            # ReportLab PDF evidence generator (UNCLOS Art. 211)
 │   │   └── routers/            # Modular APIRouters (drift, pipeline, scenarios, vessels, reports)
 │   ├── requirements.txt        # Backend dependencies (fastapi, uvicorn, reportlab, pytest)
-│   └── tests/                  # Backend test suite (18/18 API test gates pass)
+│   └── tests/                  # Backend test suite (43/43 forensic API test gates pass)
 ├── contracts/                  # Canonical cross-subsystem TypeScript contracts
 │   └── schema.ts               # Canonical data contracts (SlickDetection, DriftRun, Candidate, etc.)
 ├── data/                       # Tactical caches and precomputed scenario databases
 │   ├── cache/                  # Canonical GeoJSONs, NetCDF forcing buffers, scenarios
 │   │   ├── indian_maritime_boundaries.geojson # Indian EEZ (200 NM) & Territorial (12 NM) lines
 │   │   └── scenarios/          # Mumbai High, Gujarat Vadinar, Goa Transit, Arabian Sea
-│   └── live_ais.db             # Local SQLite surveillance database containing tracked vessels
+│   └── live_ais.db             # Local SQLite surveillance database (generated via seed script)
 ├── drift/                      # Hydrodynamic drift physics & OpenDrift integration
 │   ├── backward_ensemble.py    # Vectorized 4-stage RK4 backward advection & KDE origin cone
 │   ├── buffer_manager.py       # Zero-hang local NetCDF buffer prioritizing offline caches

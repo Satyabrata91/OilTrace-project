@@ -98,8 +98,10 @@ def _distance_to_lane_km(lon: float, lat: float, waypoints=MUMBAI_GULF_LANE_WAYP
 
 
 def _angle_diff_deg(a: float, b: float) -> float:
-    """Smallest signed difference between two compass headings, in degrees."""
-    d = (b - a + 180) % 360 - 180
+    """Smallest absolute difference between two compass headings, in degrees."""
+    d = (float(b) - float(a)) % 360.0
+    if d > 180.0:
+        d = 360.0 - d
     return abs(d)
 
 
@@ -129,6 +131,11 @@ class VesselFeatures:
     last_timestamp: Optional[str] = None
     aisstream_position_count: int = 0
     vessel_flag: Optional[str] = None           # ISO 3166-1 alpha-3 flag code (for port_risk_prior lookup)
+    vessel_name: Optional[str] = None
+    imo: Optional[str] = None
+    vessel_type: Optional[int] = None
+    draught: Optional[float] = None
+    kinematic_acceleration_anomaly: float = 0.0
     sources: list[str] = field(default_factory=list)  # which real sources contributed
 
     def to_dict(self) -> dict[str, Any]:
@@ -154,6 +161,11 @@ class VesselFeatures:
             "last_timestamp": self.last_timestamp,
             "aisstream_position_count": self.aisstream_position_count,
             "vessel_flag": self.vessel_flag,
+            "vessel_name": self.vessel_name,
+            "imo": self.imo,
+            "vessel_type": self.vessel_type,
+            "draught": self.draught,
+            "kinematic_acceleration_anomaly": round(self.kinematic_acceleration_anomaly, 4),
             "sources": sorted(set(self.sources)),
         }
 
@@ -205,6 +217,20 @@ def _update_temporal_prox(f: VesselFeatures, event_dt: Optional[datetime], spill
     if f.temporal_proximity_hours is None or diff_hours < f.temporal_proximity_hours:
         f.temporal_proximity_hours = diff_hours
 
+
+def _iter_jsonl(path: Path):
+    """Yield parsed JSON objects from a JSONL file, ignoring corrupt lines."""
+    with open(path, "r", encoding="utf-8", errors="ignore") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                yield json.loads(line)
+            except Exception:
+                continue
+
+
 def build_features(
     presence_entries: list[dict],
     gap_events: list[dict],
@@ -212,6 +238,8 @@ def build_features(
     encounter_events: list[dict],
     aisstream_jsonl_paths: Optional[list[Path]] = None,
     spill_time: Optional[str] = None,
+    bounding_box: Optional[Tuple[float, float, float, float]] = None,
+    include_live_db: bool = False,
 ) -> dict[str, VesselFeatures]:
     """
     Merge every real source keyed by vessel (ssvid/MMSI as string). Returns
@@ -245,14 +273,12 @@ def build_features(
         if rec.get("date") or rec.get("entryTimestamp"):
             f.last_timestamp = str(rec.get("date") or rec.get("entryTimestamp"))
 
-    for key, hours in presence_hours_by_vessel.items():
+    for key, hrs in presence_hours_by_vessel.items():
         f = get_or_create(key)
-        f.presence_hours = hours
+        f.presence_hours = hrs
         f.sources.append("real_gfw_presence")
 
-    # --- GFW gap events ------------------------------------------------------
-    nighttime_gap_counts: dict[str, int] = defaultdict(int)
-    total_gap_counts: dict[str, int] = defaultdict(int)
+    # --- GFW Events: gaps (the core dark-vessel feature) -------------------
     for ev in gap_events:
         key = _vessel_key_from_event(ev)
         if not key:
@@ -283,20 +309,18 @@ def build_features(
         
         # Nighttime gap tracking: approximate local solar time from longitude
         # Local solar time ≈ UTC + (longitude / 15) hours
-        total_gap_counts[key] += 1
-        if event_dt:
-            gap_lon = float(pos["lon"]) if pos.get("lon") is not None else (f.last_lon or 72.0)
-            utc_offset_hours = gap_lon / 15.0
-            local_hour = (event_dt.hour + utc_offset_hours) % 24
-            if local_hour >= 18.0 or local_hour < 6.0:
-                nighttime_gap_counts[key] += 1
+        if start and pos.get("lon") is not None:
+            lon = float(pos["lon"])
+            solar_hour = (start.hour + start.minute / 60.0 + lon / 15.0) % 24.0
+            if solar_hour >= 18.0 or solar_hour < 6.0:
+                f.nighttime_gap_ratio += 1.0
     
-    # Compute nighttime_gap_ratio for all vessels with gaps
-    for key in total_gap_counts:
-        if total_gap_counts[key] > 0:
-            features[key].nighttime_gap_ratio = nighttime_gap_counts[key] / total_gap_counts[key]
+    # Normalize nighttime_gap_ratio by total gaps (if any)
+    for f in features.values():
+        if f.gap_count > 0:
+            f.nighttime_gap_ratio = min(1.0, f.nighttime_gap_ratio / f.gap_count)
 
-    # --- GFW loitering events -------------------------------------------------
+    # --- GFW Events: loitering ----------------------------------------------
     for ev in loitering_events:
         key = _vessel_key_from_event(ev)
         if not key:
@@ -309,6 +333,11 @@ def build_features(
 
         f.loitering_count += 1.0 * weight
         f.sources.append("real_gfw_loitering")
+        
+        vessel_meta = ev.get("vessel", {}) or {}
+        if vessel_meta.get("flag") and not f.vessel_flag:
+            f.vessel_flag = str(vessel_meta["flag"])
+            
         pos = ev.get("position") or {}
         if pos.get("lat") is not None and pos.get("lon") is not None:
             f.last_lat = float(pos["lat"])
@@ -319,7 +348,7 @@ def build_features(
         if start and end:
             f.loitering_duration_hours += ((end - start).total_seconds() / 3600.0) * weight
 
-    # --- GFW encounter events --------------------------------------------------
+    # --- GFW Events: encounters ---------------------------------------------
     for ev in encounter_events:
         key = _vessel_key_from_event(ev)
         if not key:
@@ -332,6 +361,11 @@ def build_features(
 
         f.encounter_count += 1.0 * weight
         f.sources.append("real_gfw_encounters")
+        
+        vessel_meta = ev.get("vessel", {}) or {}
+        if vessel_meta.get("flag") and not f.vessel_flag:
+            f.vessel_flag = str(vessel_meta["flag"])
+            
         pos = ev.get("position") or {}
         if pos.get("lat") is not None and pos.get("lon") is not None:
             f.last_lat = float(pos["lat"])
@@ -339,24 +373,21 @@ def build_features(
         if ev.get("start"):
             f.last_timestamp = str(ev["start"])
 
-    # --- AISstream live positions: speed variance, heading-change, lane dev ---
-    if aisstream_jsonl_paths:
-        positions_by_vessel: dict[str, list[dict]] = defaultdict(list)
-        for path in aisstream_jsonl_paths:
-            if not Path(path).exists():
-                continue
-            with open(path, "r", encoding="utf-8") as fh:
-                for line in fh:
-                    line = line.strip()
-                    if not line:
-                        continue
-                    try:
-                        rec = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-                    msg_type = rec.get("message_type") or rec.get("message", {}).get("MessageType")
-                    if msg_type != "PositionReport":
-                        continue
+    # --- AISstream live captures (point-level track data) -------------------
+    # This is the ONLY source for speed_variance and heading_change_rate.
+    positions_by_vessel: dict[str, list[dict]] = defaultdict(list)
+    static_rows: dict[str, Any] = {}
+
+    capture_paths = aisstream_jsonl_paths
+    if capture_paths is None and AISSTREAM_CAPTURE_DIR.exists():
+        capture_paths = sorted(AISSTREAM_CAPTURE_DIR.glob("*.jsonl"))
+
+    if capture_paths or include_live_db:
+        if capture_paths:
+            for p in capture_paths:
+                if not p.exists():
+                    continue
+                for rec in _iter_jsonl(p):
                     mmsi = rec.get("mmsi") or rec.get("message", {}).get("MetaData", {}).get("MMSI")
                     if mmsi is None:
                         continue
@@ -373,9 +404,9 @@ def build_features(
                         "lon": lon,
                     })
 
-        # Also ingest live AIS pings from persistent SQLite database if present
+        # Also ingest live AIS pings from persistent SQLite database with bounded query
         db_file = Path(__file__).resolve().parent.parent / "data" / "live_ais.db"
-        if db_file.exists():
+        if include_live_db and db_file.exists():
             try:
                 import sqlite3
                 con = sqlite3.connect(str(db_file), timeout=15.0)
@@ -385,7 +416,33 @@ def build_features(
                 con.execute("PRAGMA synchronous=NORMAL;")
                 try:
                     cur = con.cursor()
-                    cur.execute("SELECT mmsi, timestamp, lat, lon, sog, cog FROM ais_pings")
+                    query_params = []
+                    query_sql = "SELECT mmsi, timestamp, lat, lon, sog, cog FROM ais_pings"
+                    where_clauses = []
+
+                    # Bounding box filter (min_lon, min_lat, max_lon, max_lat)
+                    if bounding_box:
+                        where_clauses.append("lon BETWEEN ? AND ? AND lat BETWEEN ? AND ?")
+                        query_params.extend([bounding_box[0], bounding_box[2], bounding_box[1], bounding_box[3]])
+                    elif positions_by_vessel:
+                        all_lons = [p["lon"] for pos_list in positions_by_vessel.values() for p in pos_list if p.get("lon") is not None]
+                        all_lats = [p["lat"] for pos_list in positions_by_vessel.values() for p in pos_list if p.get("lat") is not None]
+                        if all_lons and all_lats:
+                            where_clauses.append("lon BETWEEN ? AND ? AND lat BETWEEN ? AND ?")
+                            query_params.extend([min(all_lons) - 2.0, max(all_lons) + 2.0, min(all_lats) - 2.0, max(all_lats) + 2.0])
+
+                    if spill_dt:
+                        t_start = (spill_dt - timedelta(hours=72)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                        t_end = (spill_dt + timedelta(hours=72)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                        where_clauses.append("timestamp BETWEEN ? AND ?")
+                        query_params.extend([t_start, t_end])
+
+                    if where_clauses:
+                        query_sql += " WHERE " + " AND ".join(where_clauses)
+                    else:
+                        query_sql += " ORDER BY timestamp DESC LIMIT 25000"
+
+                    cur.execute(query_sql, query_params)
                     for r in cur.fetchall():
                         mmsi_str = str(r["mmsi"])
                         positions_by_vessel[mmsi_str].append({
@@ -395,14 +452,27 @@ def build_features(
                             "lat": r["lat"],
                             "lon": r["lon"],
                         })
+
+                    # Load static vessel metadata
+                    cur.execute("SELECT mmsi, imo, ship_name, vessel_type, draught FROM vessel_static")
+                    static_rows = {str(r["mmsi"]): r for r in cur.fetchall()}
                 finally:
                     con.close()
             except Exception:
-                pass
+                static_rows = {}
 
         for key, positions in positions_by_vessel.items():
             positions.sort(key=lambda p: p.get("t") or "")
             f = get_or_create(key)
+
+            # Enrich from static vessel registry if present
+            if key in static_rows:
+                s_rec = static_rows[key]
+                f.imo = s_rec["imo"]
+                f.vessel_name = s_rec["ship_name"]
+                f.vessel_type = s_rec["vessel_type"]
+                f.draught = s_rec["draught"]
+
             for p in positions:
                 _update_temporal_prox(f, _parse_iso(p.get("t")), spill_dt)
             
@@ -427,7 +497,24 @@ def build_features(
             if lane_devs:
                 f.mean_lane_deviation_km = sum(lane_devs) / len(lane_devs)
 
-            # NEW: discharge_speed_fraction — fraction of pings at 4.0–8.0 kn
+            # Multi-vector anti-spoofing check: kinematic acceleration limits
+            for i in range(len(positions) - 1):
+                p1, p2 = positions[i], positions[i + 1]
+                t1, t2 = _parse_iso(p1.get("t")), _parse_iso(p2.get("t"))
+                if t1 and t2:
+                    dt_sec = abs((t2 - t1).total_seconds())
+                    if 5.0 <= dt_sec <= 600.0:
+                        s1, s2 = p1.get("sog"), p2.get("sog")
+                        if s1 is not None and s2 is not None:
+                            dv = abs(s2 - s1)
+                            accel_kn_min = (dv / dt_sec) * 60.0
+                            if accel_kn_min > 3.0 or s2 > 45.0:
+                                f.kinematic_acceleration_anomaly = max(
+                                    f.kinematic_acceleration_anomaly,
+                                    min(1.0, accel_kn_min / 6.0)
+                                )
+
+            # discharge_speed_fraction — fraction of pings at 4.0–8.0 kn
             # (MARPOL Annex I bilge dumping window, Project Doc Section 6.2)
             if sogs:
                 discharge_count = sum(1 for s in sogs if 4.0 <= s <= 8.0)

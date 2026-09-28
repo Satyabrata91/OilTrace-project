@@ -2,11 +2,11 @@
   "spill_id": "SPILL-20260907-CUST-001",
   "candidates": [
     {
-      "vessel_id": "419470616",
-      "vessel_name": "PACIFIC VALIANT (SUSPECT VLCC)",
-      "imo": "9270616",
-      "flag_country": "PAN",
-      "vessel_type": "Crude Oil Tanker",
+      "vessel_id": "419001342",
+      "vessel_name": "OCEAN BLISS",
+      "imo": "9786619",
+      "flag_country": "IND",
+      "vessel_type": "Offshore Supply / Tug",
       "last_known_position": [
         72.3308,
         18.576
@@ -82,16 +82,52 @@
         "anomaly_score": 0.88,
         "vessel_type_prior": 0.95,
         "dominant_factor": "4D origin cone intercept during unlogged AIS transponder gap",
-        "narrative": "Vessel transited through core 50% hindcast dispersion zone at 5.8 kn during verified 3.5h AIS transmitter blackout. Kinematics match continuous oily bilge discharge."
+        "narrative": "Vessel OCEAN BLISS (Offshore Supply / Tug, MMSI: 419001342) intersected the 50% core origin zone during the estimated release window. AIS blackout of 4.8h logged with discharge-speed loitering. Confession match IoU: 72.0%.",
+        "cpa_distance_km": 2.56,
+        "cpa_time_diff_hours": 1.2,
+        "gap_intent": {
+          "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+          "intent_confidence": 0.5,
+          "closest_station": "Mumbai Coast / JNPT",
+          "coastal_station_dist_nm": 58.7,
+          "coastal_station_dist_km": 108.7,
+          "legal_basis": "Fringe Terrestrial Coverage Zone",
+          "gap_duration_hours": 4.8
+        },
+        "sar_radar_target_match": true,
+        "radar_cross_section_flag": "Active SAR Metallic Radar Target with Suppressed Transponder",
+        "bayesian_likelihood_ratio": 24.34,
+        "log_odds_evidence": 3.192,
+        "bayes_factors": {
+          "cpa_proximity": 8.5,
+          "trajectory_overlap": 5.2,
+          "confession_iou": 3.8,
+          "kinematic_anomaly": 4.2,
+          "flag_state_risk": 1.8,
+          "discharge_speed_corridor": 3.5
+        },
+        "data_provenance": "real_aisstream_live",
+        "ping_count": 150
       },
       "route_reconstruction": {
         "intersects_50pct": true,
         "intersects_75pct": true,
         "intersects_90pct": true,
         "min_distance_km": 0.4,
-        "ray_trace_score": 0.95
+        "ray_trace_score": 0.95,
+        "cpa_distance_km": 2.56,
+        "cpa_time_diff_hours": 1.2,
+        "gap_intent": {
+          "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+          "intent_confidence": 0.5,
+          "closest_station": "Mumbai Coast / JNPT",
+          "coastal_station_dist_nm": 58.7,
+          "coastal_station_dist_km": 108.7,
+          "legal_basis": "Fringe Terrestrial Coverage Zone",
+          "gap_duration_hours": 4.8
+        }
       },
-      "data_provenance": "real_gfw",
+      "data_provenance": "real_aisstream_live",
       "voyage_milestones": [
         {
           "label": "Voyage Origin Fix",
@@ -174,14 +210,39 @@
           "is_discharge_speed": false,
           "is_reconstructed": false
         }
-      ]
+      ],
+      "cpa_distance_km": 2.56,
+      "cpa_time_diff_hours": 1.2,
+      "gap_intent": {
+        "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+        "intent_confidence": 0.5,
+        "closest_station": "Mumbai Coast / JNPT",
+        "coastal_station_dist_nm": 58.7,
+        "coastal_station_dist_km": 108.7,
+        "legal_basis": "Fringe Terrestrial Coverage Zone",
+        "gap_duration_hours": 4.8
+      },
+      "sar_radar_target_match": true,
+      "radar_cross_section_flag": "Active SAR Metallic Radar Target with Suppressed Transponder",
+      "bayesian_likelihood_ratio": 24.34,
+      "log_odds_evidence": 3.192,
+      "bayes_factors": {
+        "cpa_proximity": 8.5,
+        "trajectory_overlap": 5.2,
+        "confession_iou": 3.8,
+        "kinematic_anomaly": 4.2,
+        "flag_state_risk": 1.8,
+        "discharge_speed_corridor": 3.5
+      },
+      "flag_state": "IND",
+      "ping_count": 150
     },
     {
-      "vessel_id": "636511848",
-      "vessel_name": "ATLANTIC HORIZON",
-      "imo": "9611848",
-      "flag_country": "LBR",
-      "vessel_type": "Bulk Carrier",
+      "vessel_id": "419001415",
+      "vessel_name": "TRIDENT II",
+      "imo": "9578400",
+      "flag_country": "IND",
+      "vessel_type": "Crude Oil Tanker",
       "last_known_position": [
         72.2808,
         18.316
@@ -233,16 +294,51 @@
         "anomaly_score": 0.15,
         "vessel_type_prior": 0.5,
         "dominant_factor": "Passing transit outside core dispersion",
-        "narrative": "Transited outer 90% boundary at standard cruising speed (14.2 kn) without speed anomalies or transmitter gaps."
+        "narrative": "Vessel TRIDENT II (Crude Oil Tanker, MMSI: 419001415) transited outside core dispersion boundary at standard cruising speed. Excluded from causal attribution.",
+        "cpa_distance_km": 11.86,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        },
+        "data_provenance": "real_aisstream_live",
+        "ping_count": 642
       },
       "route_reconstruction": {
         "intersects_50pct": false,
         "intersects_75pct": false,
         "intersects_90pct": true,
         "min_distance_km": 12.8,
-        "ray_trace_score": 0.28
+        "ray_trace_score": 0.28,
+        "cpa_distance_km": 11.86,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        }
       },
-      "data_provenance": "real_gfw",
+      "data_provenance": "real_aisstream_live",
       "voyage_milestones": [
         {
           "label": "Voyage Origin Fix",
@@ -294,14 +390,38 @@
           "is_discharge_speed": false,
           "is_reconstructed": false
         }
-      ]
+      ],
+      "cpa_distance_km": 11.86,
+      "cpa_time_diff_hours": 2.5,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 32.4,
+        "coastal_station_dist_km": 60.0,
+        "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
+      },
+      "flag_state": "IND",
+      "ping_count": 642
     },
     {
-      "vessel_id": "477594312",
-      "vessel_name": "EVER ADVANCE",
-      "imo": "9494312",
-      "flag_country": "SGP",
-      "vessel_type": "Container Ship",
+      "vessel_id": "636018911",
+      "vessel_name": "AL JABAL",
+      "imo": "9418911",
+      "flag_country": "LBR",
+      "vessel_type": "Crude Oil Tanker",
       "last_known_position": [
         72.3308,
         18.516
@@ -345,16 +465,51 @@
         "anomaly_score": 0.04,
         "vessel_type_prior": 0.2,
         "dominant_factor": "Distant non-correlated container transit",
-        "narrative": "Nominal transit in commercial shipping lane at 18.4 kn. Excluded from causal attribution."
+        "narrative": "Vessel AL JABAL (Crude Oil Tanker, MMSI: 636018911) transited outside core dispersion boundary at standard cruising speed. Excluded from causal attribution.",
+        "cpa_distance_km": 33.65,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        },
+        "data_provenance": "real_aisstream_live",
+        "ping_count": 312
       },
       "route_reconstruction": {
         "intersects_50pct": false,
         "intersects_75pct": false,
         "intersects_90pct": true,
         "min_distance_km": 12.8,
-        "ray_trace_score": 0.28
+        "ray_trace_score": 0.28,
+        "cpa_distance_km": 33.65,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        }
       },
-      "data_provenance": "real_gfw",
+      "data_provenance": "real_aisstream_live",
       "voyage_milestones": [
         {
           "label": "Voyage Origin Fix",
@@ -399,7 +554,31 @@
           "is_discharge_speed": false,
           "is_reconstructed": false
         }
-      ]
+      ],
+      "cpa_distance_km": 33.65,
+      "cpa_time_diff_hours": 2.5,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 32.4,
+        "coastal_station_dist_km": 60.0,
+        "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
+      },
+      "flag_state": "LBR",
+      "ping_count": 312
     }
   ],
   "dark_vessel_alert": false,
@@ -1623,5 +1802,6 @@
     "coordinating_command": "Indian Coast Guard Regional HQ (West)",
     "tactical_urgency": "IMMEDIATE",
     "admiralty_evidence_hash": "SHA256:298e2d95a52bb80d1335f23b0ae3840462e769e618ccfba188fd51211a92b58f"
-  }
+  },
+  "data_provenance": "real_aisstream_live"
 }

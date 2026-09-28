@@ -16,7 +16,7 @@ export const DossierModal: React.FC<{ isOpen: boolean; onClose: () => void }> = 
   const [isExporting, setIsExporting] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!isOpen || !attribution) return;
+    if (!isOpen || !attribution || !detection) return;
 
     // Prioritize canonical immutable backend hash for 100% evidentiary consistency
     const canonicalHash = attribution.naval_intercept_advisory?.admiralty_evidence_hash;
@@ -40,7 +40,7 @@ export const DossierModal: React.FC<{ isOpen: boolean; onClose: () => void }> = 
     });
   }, [isOpen, detection, attribution, selectedCandidate]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !detection) return null;
 
   const handleCopyHash = () => {
     navigator.clipboard.writeText(sha256Hash);
@@ -49,7 +49,7 @@ export const DossierModal: React.FC<{ isOpen: boolean; onClose: () => void }> = 
   };
 
   const handleDownloadPdf = async () => {
-    if (!attribution) return;
+    if (!attribution || !detection) return;
     setIsExporting(true);
     try {
       try {

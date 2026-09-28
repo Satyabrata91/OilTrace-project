@@ -12,33 +12,46 @@ function makeChevronVector(
   scaleFactor: number,
   minLen: number,
   maxLen: number
-): [number, number][] {
+): [number, number][][] {
   const rad = (bearingDeg * Math.PI) / 180;
   const len = Math.max(minLen, Math.min(maxLen, speedKnots * scaleFactor));
-  const base: [number, number] = [lon - len * 0.3 * Math.sin(rad), lat - len * 0.3 * Math.cos(rad)];
-  const tip: [number, number] = [lon + len * 0.7 * Math.sin(rad), lat + len * 0.7 * Math.cos(rad)];
+  const cosLat = Math.max(0.15, Math.cos((lat * Math.PI) / 180));
+  const dLon = (len * Math.sin(rad)) / cosLat;
+  const dLat = len * Math.cos(rad);
 
-  // 145-degree arrow barbs
-  const barbAngle = (145 * Math.PI) / 180;
-  const barbLen = len * 0.35;
+  const base: [number, number] = [lon - dLon * 0.35, lat - dLat * 0.35];
+  const tip: [number, number] = [lon + dLon * 0.65, lat + dLat * 0.65];
+
+  // 140-degree arrow barbs for razor-sharp tactical arrowhead
+  const barbAngle = (140 * Math.PI) / 180;
+  const barbLen = len * 0.32;
   const leftBarb: [number, number] = [
-    tip[0] + barbLen * Math.sin(rad + barbAngle),
+    tip[0] + (barbLen * Math.sin(rad + barbAngle)) / cosLat,
     tip[1] + barbLen * Math.cos(rad + barbAngle),
   ];
   const rightBarb: [number, number] = [
-    tip[0] + barbLen * Math.sin(rad - barbAngle),
+    tip[0] + (barbLen * Math.sin(rad - barbAngle)) / cosLat,
     tip[1] + barbLen * Math.cos(rad - barbAngle),
   ];
 
-  return [base, tip, leftBarb, tip, rightBarb];
+  // Clean MultiLineString: [stem, arrowhead chevron]
+  return [
+    [base, tip],
+    [leftBarb, tip, rightBarb],
+  ];
 }
 
 export function useMetoceanVectorsLayer(
   map: maplibregl.Map | null,
   mapLoaded: boolean,
-  detection: SlickDetection,
-  isVisible: boolean
+  detection: SlickDetection | null,
+  showCurrentsOrVisible: boolean,
+  showWindsArg?: boolean
 ) {
+  const showCurrents = showCurrentsOrVisible;
+  const showWinds = showWindsArg !== undefined ? showWindsArg : showCurrentsOrVisible;
+  const isVisible = showCurrents || showWinds;
+
   const playbackTimeHours = useOilTraceStore((s) => s.playbackTimeHours);
   const activeScenarioId = useOilTraceStore((s) => s.activeScenarioId);
   const popupRef = useRef<maplibregl.Popup | null>(null);
@@ -62,10 +75,14 @@ export function useMetoceanVectorsLayer(
         id: 'metocean-currents-layer',
         type: 'line',
         source: currentSourceId,
+        layout: {
+          'line-cap': 'round',
+          'line-join': 'round',
+        },
         paint: {
           'line-color': '#2DD4BF', // Neon Teal
-          'line-width': 2.4,
-          'line-opacity': 0.90,
+          'line-width': 1.6,
+          'line-opacity': 0.75,
         },
       });
     }
@@ -80,16 +97,20 @@ export function useMetoceanVectorsLayer(
         id: 'metocean-winds-layer',
         type: 'line',
         source: windSourceId,
+        layout: {
+          'line-cap': 'round',
+          'line-join': 'round',
+        },
         paint: {
           'line-color': '#F59E0B', // Amber
-          'line-width': 1.8,
-          'line-opacity': 0.80,
-          'line-dasharray': [4, 2],
+          'line-width': 1.3,
+          'line-opacity': 0.65,
+          'line-dasharray': [3, 2],
         },
       });
     }
 
-    // Source 3: Resultant Net Oil Drift Vectors (Current + 3% Windage)
+    // Source 3: Resultant Net Oil Drift Vectors (Current + Coriolis Leeway + Stokes + Tides)
     if (!map.getSource(netDriftSourceId)) {
       map.addSource(netDriftSourceId, {
         type: 'geojson',
@@ -99,10 +120,14 @@ export function useMetoceanVectorsLayer(
         id: 'metocean-net-drift-layer',
         type: 'line',
         source: netDriftSourceId,
+        layout: {
+          'line-cap': 'round',
+          'line-join': 'round',
+        },
         paint: {
-          'line-color': '#A855F7', // Purple
-          'line-width': 3.0,
-          'line-opacity': 0.95,
+          'line-color': '#A855F7', // Electric Purple
+          'line-width': 2.0,
+          'line-opacity': 0.85,
         },
       });
     }
@@ -190,6 +215,10 @@ export function useMetoceanVectorsLayer(
             <span style="color:#A855F7; font-weight:bold;">🎯 Net Slick Drift:</span>
             <span style="font-weight:bold; color:#A855F7;">${props.net_speed || '0.0'} kn @ ${props.net_bearing || '0'}°</span>
           </div>
+          <div style="display:flex; justify-content:space-between; margin-top:3px; font-size:9.5px; color:#94A3B8;">
+            <span>Backward Origin:</span>
+            <span style="color:#38BDF8; font-weight:bold;">Upstream @ ${((Number(props.net_bearing || 0) + 180) % 360).toFixed(0)}°</span>
+          </div>
 
           <!-- Momentum Power Influence Bar -->
           <div style="margin-top:8px; padding-top:6px; border-top:1px solid #1E2C3F;">
@@ -224,12 +253,16 @@ export function useMetoceanVectorsLayer(
     map.on('mousemove', 'metocean-net-drift-layer', handleVectorHover);
     map.on('mouseleave', 'metocean-net-drift-layer', handleVectorLeave);
 
-    // Toggle layer visibility
-    ['metocean-currents-layer', 'metocean-winds-layer', 'metocean-net-drift-layer'].forEach((layerId) => {
-      if (map.getLayer(layerId)) {
-        map.setLayoutProperty(layerId, 'visibility', isVisible ? 'visible' : 'none');
-      }
-    });
+    // Toggle individual layer visibility
+    if (map.getLayer('metocean-currents-layer')) {
+      map.setLayoutProperty('metocean-currents-layer', 'visibility', showCurrents ? 'visible' : 'none');
+    }
+    if (map.getLayer('metocean-winds-layer')) {
+      map.setLayoutProperty('metocean-winds-layer', 'visibility', showWinds ? 'visible' : 'none');
+    }
+    if (map.getLayer('metocean-net-drift-layer')) {
+      map.setLayoutProperty('metocean-net-drift-layer', 'visibility', isVisible ? 'visible' : 'none');
+    }
 
     return () => {
       map.off('mousemove', 'metocean-currents-layer', handleVectorHover);
@@ -242,7 +275,7 @@ export function useMetoceanVectorsLayer(
         popupRef.current.remove();
       }
     };
-  }, [map, mapLoaded, detection?.centroid, isVisible]);
+  }, [map, mapLoaded, detection?.centroid, showCurrents, showWinds, isVisible]);
 
   // Clear cache if detection/centroid or active scenario changes
   useEffect(() => {
@@ -258,9 +291,9 @@ export function useMetoceanVectorsLayer(
     const cLat = detection.centroid[1];
     const bbox: [number, number, number, number] = [cLon - 3.5, cLat - 2.5, cLon + 3.5, cLat + 2.5];
 
-    // Hourly quantization for responsive temporal playback
-    const quantizedHours = Math.round(playbackTimeHours / 1.0) * 1.0;
-    const cacheKey = `${activeScenarioId || 'default'}_${quantizedHours}`;
+    // Responsive 0.5h quantization for smooth temporal playback
+    const quantizedHours = Math.round(playbackTimeHours * 2) / 2;
+    const cacheKey = `${activeScenarioId || 'default'}_${quantizedHours.toFixed(1)}`;
 
     // Fast Path: Immediate cache hit (Zero network delay, zero UI lag)
     if (gridCacheRef.current.has(cacheKey)) {
@@ -293,14 +326,27 @@ export function useMetoceanVectorsLayer(
           const netDriftFeatures: any[] = [];
 
           rawVectors.forEach((p: any, idx: number) => {
-            const cSpeed = p.current?.speed_knots ?? p.curr_speed ?? 0.8;
-            const cBearing = p.current?.bearing_deg ?? p.curr_deg ?? 180;
+            const cSpeed = Number(p.current?.speed_knots ?? p.curr_speed ?? 0.8);
+            const cBearing = Number(p.current?.bearing_deg ?? p.curr_deg ?? 180);
 
-            const wSpeed = p.wind?.speed_knots ?? p.wind_speed ?? 10.0;
-            const wBearing = p.wind?.bearing_deg ?? p.wind_deg ?? 45;
+            const wSpeed = Number(p.wind?.speed_knots ?? p.wind_speed ?? 10.0);
+            const wBearing = Number(p.wind?.bearing_deg ?? p.wind_deg ?? 45);
 
-            const netSpeed = p.net_drift?.speed_knots ?? (cSpeed + 0.03 * wSpeed);
-            const netBearing = p.net_drift?.bearing_deg ?? cBearing;
+            let netSpeed = p.net_drift?.speed_knots ? Number(p.net_drift.speed_knots) : undefined;
+            let netBearing = p.net_drift?.bearing_deg ? Number(p.net_drift.bearing_deg) : undefined;
+
+            if (netSpeed === undefined || netBearing === undefined) {
+              const cRad = (cBearing * Math.PI) / 180;
+              const wRad = (wBearing * Math.PI) / 180;
+              const u_c = cSpeed * Math.sin(cRad);
+              const v_c = cSpeed * Math.cos(cRad);
+              const u_w = wSpeed * Math.sin(wRad);
+              const v_w = wSpeed * Math.cos(wRad);
+              const net_u = u_c + 0.03 * u_w;
+              const net_v = v_c + 0.03 * v_w;
+              netSpeed = Math.hypot(net_u, net_v);
+              netBearing = (Math.atan2(net_u, net_v) * 180 / Math.PI + 360) % 360;
+            }
 
             const baseProps = {
               id: idx,
@@ -310,33 +356,36 @@ export function useMetoceanVectorsLayer(
               w_bearing: Number(wBearing).toFixed(0),
               net_speed: Number(netSpeed).toFixed(1),
               net_bearing: Number(netBearing).toFixed(0),
+              coriolis_deflection_deg: p.net_drift?.coriolis_deflection_deg !== undefined ? Number(p.net_drift.coriolis_deflection_deg).toFixed(1) : '15.2',
+              stokes_active: Boolean(p.net_drift?.stokes_u),
+              tide_active: Boolean(p.net_drift?.tide_u),
             };
 
-            // Ocean Current vector (scale 0.14, len 0.025-0.28)
+            // Ocean Current vector (compact tactical scale, len 0.012 - 0.050 deg)
             // Directly reflects ocean current speed (0.2 to 2.0 knots)
-            const currentCoords = makeChevronVector(p.lon, p.lat, cBearing, cSpeed, 0.14, 0.025, 0.28);
+            const currentCoords = makeChevronVector(p.lon, p.lat, cBearing, cSpeed, 0.030, 0.012, 0.048);
             currentFeatures.push({
               type: 'Feature',
               properties: { ...baseProps, field: 'current' },
-              geometry: { type: 'LineString', coordinates: currentCoords },
+              geometry: { type: 'MultiLineString', coordinates: currentCoords },
             });
 
-            // Surface Wind vector (scale 0.009, len 0.035-0.24)
+            // Surface Wind vector (compact scale, len 0.010 - 0.042 deg)
             // Visual atmospheric flow (5 to 30 knots) without visually overshadowing current
-            const windCoords = makeChevronVector(p.lon, p.lat, wBearing, wSpeed, 0.009, 0.035, 0.24);
+            const windCoords = makeChevronVector(p.lon, p.lat, wBearing, wSpeed, 0.0025, 0.010, 0.042);
             windFeatures.push({
               type: 'Feature',
               properties: { ...baseProps, field: 'wind' },
-              geometry: { type: 'LineString', coordinates: windCoords },
+              geometry: { type: 'MultiLineString', coordinates: windCoords },
             });
 
-            // Resultant Net Drift vector (scale 0.15, len 0.030-0.30)
+            // Resultant Net Drift vector (compact scale, len 0.015 - 0.055 deg)
             // Magnitude of net slick drift speed
-            const netCoords = makeChevronVector(p.lon, p.lat, netBearing, netSpeed, 0.15, 0.030, 0.30);
+            const netCoords = makeChevronVector(p.lon, p.lat, netBearing, netSpeed, 0.035, 0.015, 0.055);
             netDriftFeatures.push({
               type: 'Feature',
               properties: { ...baseProps, field: 'net_drift' },
-              geometry: { type: 'LineString', coordinates: netCoords },
+              geometry: { type: 'MultiLineString', coordinates: netCoords },
             });
           });
 
@@ -361,7 +410,7 @@ export function useMetoceanVectorsLayer(
         .catch((err) => {
           console.warn('[TacticalMap] Failed to fetch metocean grid:', err);
         });
-    }, 800);
+    }, 50);
 
     return () => {
       isCancelled = true;
@@ -374,7 +423,7 @@ export function useMetoceanVectorsLayer(
     detection?.centroid?.[1],
     detection?.detected_at,
     activeScenarioId,
-    Math.round(playbackTimeHours / 1.0),
+    Math.round(playbackTimeHours * 2) / 2,
     isVisible,
   ]);
 }

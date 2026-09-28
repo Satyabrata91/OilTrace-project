@@ -1,5 +1,5 @@
 """
-backend/app/routers/vessels.py — SIH26143
+backend/app/routers/vessels.py — Vessel Dossier & Model Governance Router
 
 Vessels & Analyst Governance Router:
 Provides individual vessel dossiers, analyst Human-in-the-Loop feedback recording,
@@ -184,8 +184,8 @@ async def get_model_card() -> dict:
     Provides glass-box transparency for admiralty court and naval inquiry review.
     """
     return {
-        "system": "OilTrace SIH26143 Maritime Defense System",
-        "version": "2.4.1-defense",
+        "system": "OilTrace Maritime Domain Awareness & Attribution Platform",
+        "version": "2.4.1",
         "subsystems": {
             "detection": {
                 "architecture": "Two-Stage Cascade (ResNet34 Classifier + Whole-Scene U-Net)",

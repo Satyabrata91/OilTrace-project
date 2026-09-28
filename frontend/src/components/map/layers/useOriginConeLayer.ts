@@ -7,7 +7,7 @@ export function useOriginConeLayer(
   map: maplibregl.Map | null,
   mapLoaded: boolean,
   driftRun: DriftRun | null,
-  detection: SlickDetection,
+  detection: SlickDetection | null,
   isVisible: boolean
 ) {
   const playbackTimeHours = useOilTraceStore((s) => s.playbackTimeHours);
@@ -17,7 +17,7 @@ export function useOriginConeLayer(
     const coneSourceId = 'cone-source';
     const originHotspotSourceId = 'origin-hotspot-source';
 
-    if (driftRun && driftRun.origin_zone) {
+    if (driftRun && driftRun.origin_zone && detection && detection.centroid) {
       const coneFeatures: any[] = [
         {
           type: 'Feature',
@@ -44,6 +44,18 @@ export function useOriginConeLayer(
         map.addSource(coneSourceId, { type: 'geojson', data: coneGeoJson });
 
         map.addLayer({
+          id: 'cone-glow',
+          type: 'line',
+          source: coneSourceId,
+          paint: {
+            'line-color': ['get', 'color'],
+            'line-width': 8,
+            'line-opacity': 0.35,
+            'line-blur': 4,
+          },
+        });
+
+        map.addLayer({
           id: 'cone-fill',
           type: 'fill',
           source: coneSourceId,
@@ -65,12 +77,31 @@ export function useOriginConeLayer(
         });
       }
 
-      // Bayesian hotspot centroid
-      const p50Ring = (driftRun.origin_zone.p50 as any)?.coordinates?.[0];
+      // Bayesian hotspot centroid (supports both Polygon and MultiPolygon robustly)
+      const allPoints: [number, number][] = [];
+      const p50Geom = driftRun.origin_zone.p50 as any;
+      if (p50Geom?.type === 'MultiPolygon' && Array.isArray(p50Geom.coordinates)) {
+        for (const poly of p50Geom.coordinates) {
+          if (Array.isArray(poly) && Array.isArray(poly[0])) {
+            for (const pt of poly[0]) {
+              if (Array.isArray(pt) && typeof pt[0] === 'number' && !isNaN(pt[0])) {
+                allPoints.push([pt[0], pt[1]]);
+              }
+            }
+          }
+        }
+      } else if (Array.isArray(p50Geom?.coordinates) && Array.isArray(p50Geom.coordinates[0])) {
+        for (const pt of p50Geom.coordinates[0]) {
+          if (Array.isArray(pt) && typeof pt[0] === 'number' && !isNaN(pt[0])) {
+            allPoints.push([pt[0], pt[1]]);
+          }
+        }
+      }
+
       let hotspotCoords: [number, number];
-      if (p50Ring && p50Ring.length > 1) {
-        const cx = p50Ring.reduce((s: number, p: number[]) => s + p[0], 0) / p50Ring.length;
-        const cy = p50Ring.reduce((s: number, p: number[]) => s + p[1], 0) / p50Ring.length;
+      if (allPoints.length > 1) {
+        const cx = allPoints.reduce((s: number, p: [number, number]) => s + p[0], 0) / allPoints.length;
+        const cy = allPoints.reduce((s: number, p: [number, number]) => s + p[1], 0) / allPoints.length;
         hotspotCoords = [cx, cy];
       } else {
         hotspotCoords = [detection.centroid[0] - 0.25, detection.centroid[1] - 0.15];
@@ -86,6 +117,21 @@ export function useOriginConeLayer(
         (map.getSource(originHotspotSourceId) as maplibregl.GeoJSONSource).setData(hotspotGeoJson);
       } else {
         map.addSource(originHotspotSourceId, { type: 'geojson', data: hotspotGeoJson });
+
+        // Military Sonar Sweep Reticle: Outer Pulse Ring
+        map.addLayer({
+          id: 'origin-sonar-outer',
+          type: 'circle',
+          source: originHotspotSourceId,
+          paint: {
+            'circle-radius': 32,
+            'circle-color': '#EF4444',
+            'circle-opacity': 0.10,
+            'circle-stroke-width': 1.5,
+            'circle-stroke-color': '#EF4444',
+            'circle-stroke-opacity': 0.5,
+          },
+        });
 
         map.addLayer({
           id: 'origin-hotspot-ring',
@@ -109,6 +155,24 @@ export function useOriginConeLayer(
             'circle-color': '#EF4444',
             'circle-stroke-width': 2,
             'circle-stroke-color': '#FFFFFF',
+          },
+        });
+
+        map.addLayer({
+          id: 'origin-sonar-label',
+          type: 'symbol',
+          source: originHotspotSourceId,
+          layout: {
+            'text-field': 'TARGET ORIGIN HOTSPOT (P50 68% CONFIDENCE)',
+            'text-font': ['Open Sans Semibold', 'Arial Unicode MS Bold'],
+            'text-size': 9,
+            'text-offset': [0, 1.8],
+            'text-anchor': 'top',
+          },
+          paint: {
+            'text-color': '#FCA5A5',
+            'text-halo-color': '#060B11',
+            'text-halo-width': 2,
           },
         });
       }
@@ -197,14 +261,27 @@ export function useOriginConeLayer(
           },
         });
       }
+    } else {
+      if (map.getSource(coneSourceId)) {
+        (map.getSource(coneSourceId) as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: [] });
+      }
+      if (map.getSource(originHotspotSourceId)) {
+        (map.getSource(originHotspotSourceId) as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: [] });
+      }
+      if (map.getSource('origin-advection-source')) {
+        (map.getSource('origin-advection-source') as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: [] });
+      }
     }
 
     // Toggle visibility
     const coneLayers = [
+      'cone-glow',
       'cone-fill',
       'cone-line',
-      'origin-hotspot-core',
+      'origin-sonar-outer',
       'origin-hotspot-ring',
+      'origin-hotspot-core',
+      'origin-sonar-label',
       'origin-advection-line',
       'origin-advection-label',
     ];

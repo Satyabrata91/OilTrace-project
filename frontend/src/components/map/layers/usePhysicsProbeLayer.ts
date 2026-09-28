@@ -5,7 +5,7 @@ import { SlickDetection } from '../../../types';
 export function usePhysicsProbeLayer(
   map: maplibregl.Map | null,
   mapLoaded: boolean,
-  detection: SlickDetection,
+  detection: SlickDetection | null,
   fetchPhysics: (lon: number, lat: number, timeIso?: string) => Promise<void>,
   togglePhysicsInspector: (open?: boolean) => void
 ) {
@@ -17,8 +17,9 @@ export function usePhysicsProbeLayer(
       const hitVessels = map.queryRenderedFeatures(e.point, { layers: ['vessel-points'] });
       if (hitVessels && hitVessels.length > 0) return;
 
-      const clickLon = Number(e.lngLat.lng.toFixed(4));
-      const clickLat = Number(e.lngLat.lat.toFixed(4));
+      const wrapped = e.lngLat.wrap();
+      const clickLon = Number(wrapped.lng.toFixed(4));
+      const clickLat = Number(Math.max(-90, Math.min(90, wrapped.lat)).toFixed(4));
 
       fetchPhysics(clickLon, clickLat, detection?.detected_at);
       togglePhysicsInspector(true);

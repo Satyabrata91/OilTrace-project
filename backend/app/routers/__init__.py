@@ -1,3 +1,3 @@
 """
-backend/app/routers — SIH26143 Modular API Routers
+backend/app/routers — Modular Forensic & Geospatial API Routers
 """

@@ -1,5 +1,5 @@
 """
-backend/app/reports/pdf_generator.py — SIH26143
+backend/app/reports/pdf_generator.py — Admiralty Forensics PDF Dossier Generator
 
 Admiralty Forensics PDF Dossier Generator:
 Generates publication-quality, court-defensible multi-page maritime legal evidence reports
@@ -33,6 +33,7 @@ def generate_admiralty_pdf_report(
     scenario_data: Dict[str, Any],
     attribution_data: Dict[str, Any],
     out_dir: Path = REPORTS_DIR,
+    lead_mmsi: Optional[str] = None,
 ) -> str:
     """
     Renders a comprehensive multi-page maritime evidence PDF.
@@ -187,10 +188,12 @@ def generate_admiralty_pdf_report(
         dest = c.get("destination_port", "N/A")
         score = c.get("suspicion_score", 0.0)
         
-        # Blackout calculation
+        # Blackout calculation (Bug 10 fix)
         ev = c.get("evidence_trace", {})
-        blackout_hrs = ev.get("gap_duration_hours", 0.0)
-        blackout_str = f"{blackout_hrs:.1f}h" if blackout_hrs > 0 else "None"
+        blackout_hrs = float(c.get("gap_duration_hours") or ev.get("gap_duration_hours") or 0.0)
+        if blackout_hrs <= 0.0 and c.get("route_reconstruction", {}).get("cpa_time_diff_hours"):
+            blackout_hrs = float(c["route_reconstruction"]["cpa_time_diff_hours"])
+        blackout_str = f"{blackout_hrs:.1f}h" if blackout_hrs > 0.1 else "None"
 
         cand_rows.append([
             Paragraph(f"#{idx}", body_bold),
@@ -214,9 +217,15 @@ def generate_admiralty_pdf_report(
 
     # 5. Primary Suspect Forensic Evidence Trace & SHAP
     if candidates:
-        top_c = candidates[0]
+        target_c = None
+        if lead_mmsi:
+            for cand in candidates:
+                if str(cand.get("vessel_id")) == str(lead_mmsi):
+                    target_c = cand
+                    break
+        top_c = target_c or candidates[0]
         ev_trace = top_c.get("evidence_trace", {})
-        story.append(Paragraph(f"4. PRIMARY SUSPECT FORENSIC AUDIT: {top_c.get('vessel_name')} ({top_c.get('vessel_id')})", h2_style))
+        story.append(Paragraph(f"4. PRIMARY SUSPECT FORENSIC AUDIT: {top_c.get('vessel_name')} (MMSI: {top_c.get('vessel_id')})", h2_style))
         
         narrative_text = ev_trace.get("narrative") or (
             f"Vessel {top_c.get('vessel_name')} exhibits high behavioral and physical correlation with the detected slick. "
@@ -259,7 +268,7 @@ def generate_admiralty_pdf_report(
         "spill_id": spill_id,
         "centroid": centroid,
         "area_km2": area_km2,
-        "primary_suspect": candidates[0].get("vessel_id") if candidates else None,
+        "primary_suspect": top_c.get("vessel_id") if candidates else None,
         "timestamp": det_time,
     }
     admiralty_hash = hashlib.sha256(json.dumps(hash_payload, sort_keys=True).encode("utf-8")).hexdigest()
@@ -267,7 +276,9 @@ def generate_admiralty_pdf_report(
     legal_text = (
         "<b>Statutory Jurisdiction:</b> Republic of India Territorial Waters, Continental Shelf, Exclusive Economic Zone and Other "
         "Maritime Zones Act 1976 (Act No. 80 of 1976), Section 7. Enforcement authorized pursuant to United Nations Convention on the "
-        "Law of the Sea (UNCLOS) Article 211(5) and MARPOL Annex I.<br/>"
+        "Law of the Sea (UNCLOS) Article 211 (Pollution from vessels) and Article 220 (Coastal State enforcement and detention powers), "
+        "in conjunction with MARPOL 73/78 Annex I Regulation 15 (Control of discharge of oil criteria: maximum 15 ppm limit, en route, "
+        "instantaneous rate of discharge under 30 L/NM).<br/>"
         "<b>Advisory Directive:</b> INDIAN COAST GUARD MARITIME RESCUE COORDINATION CENTRE (MRCC) INTERCEPT DISPATCH RECOMMENDED.<br/>"
         f"<b>Cryptographic SHA-256 Digest:</b> <font color='#0284c7'>SHA256:{admiralty_hash}</font><br/>"
         f"<b>Generated At:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | Digital Seal Certified."

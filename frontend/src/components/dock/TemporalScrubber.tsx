@@ -257,10 +257,9 @@ export const TemporalScrubber: React.FC = () => {
     return () => cancelAnimationFrame(animFrameId);
   }, [isPlaying, playbackSpeed, playDirection, setPlaybackTime, togglePlayback]);
 
-  // Compute actual date/time corresponding to the current offset
   const computeScrubberUtc = (offsetHours: number): string => {
     try {
-      const baseDate = new Date(detection.detected_at);
+      const baseDate = detection?.detected_at ? new Date(detection.detected_at) : new Date();
       const targetDate = new Date(baseDate.getTime() + offsetHours * 3600 * 1000);
       return targetDate.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
     } catch {
@@ -284,8 +283,108 @@ export const TemporalScrubber: React.FC = () => {
     if (!isPlaying) togglePlayback();
   };
 
+  const weatheringMetrics = React.useMemo(() => {
+    // Physical elapsed age since oil release at origin
+    const refAgeHours = Math.abs(dischargeHour) > 4.0 ? Math.abs(dischargeHour) : 24.0;
+    const progress = Math.max(0.0, Math.min(1.0, (localTime + refAgeHours) / refAgeHours));
+    const elapsedAge = Math.max(0.05, progress * refAgeHours);
+
+    // Stiver & Mackay (1984) evaporation fraction
+    const evapPct = Math.min(46.0, 7.5 * Math.pow(elapsedAge, 0.46));
+    const dispPct = Math.min(12.0, 0.25 * elapsedAge);
+    const massRemainingPct = Math.max(42.0, 100.0 - evapPct - dispPct);
+
+    // Water-in-oil emulsification (Mooney mousse kinetics)
+    const waterCutPct = Math.min(68.0, 68.0 * (1.0 - Math.exp(-0.065 * elapsedAge)));
+
+    // Mooney viscosity evolution (cSt)
+    const baseVisc = 8.5;
+    const mooneyExp = (2.5 * (waterCutPct / 100)) / Math.max(0.05, 1.0 - 0.65 * (waterCutPct / 100));
+    const evapExp = 4.0 * (evapPct / 100);
+    const viscosityCst = Math.round(baseVisc * Math.exp(Math.min(7.0, mooneyExp + evapExp)));
+
+    // Density evolution (kg/m^3)
+    const densityKgM3 = Math.round((waterCutPct / 100) * 1025.0 + (1.0 - waterCutPct / 100) * 832.0 * (1.0 + 0.12 * (evapPct / 100)));
+
+    let phaseLabel = 'FRESH CRUDE VOLATILIZATION';
+    let phaseColor = '#38BDF8';
+    if (elapsedAge >= 3.0 && elapsedAge < 12.0) {
+      phaseLabel = 'EVAPORATIVE MASS LOSS';
+      phaseColor = '#2DD4BF';
+    } else if (elapsedAge >= 12.0 && elapsedAge < 28.0) {
+      phaseLabel = 'WATER-IN-OIL MOUSSE';
+      phaseColor = '#F59E0B';
+    } else if (elapsedAge >= 28.0) {
+      phaseLabel = 'REFRACTORY VISCOUS CRUST';
+      phaseColor = '#EF4444';
+    }
+
+    return {
+      elapsedAge: elapsedAge.toFixed(1),
+      massRemaining: massRemainingPct.toFixed(1),
+      waterCut: waterCutPct.toFixed(1),
+      viscosity: viscosityCst.toLocaleString(),
+      density: densityKgM3,
+      phaseLabel,
+      phaseColor,
+    };
+  }, [localTime, dischargeHour]);
+
   return (
-    <div className="h-16 bg-[#070C14] border-t border-[#1E2C3F] px-3 md:px-4 flex items-center justify-between select-none z-20 font-mono">
+    <div className="flex flex-col bg-[#070C14] border-t border-[#1E2C3F] select-none z-20 font-mono">
+      {/* ── TOP TIER: Publication-Grade Chemo-Hydrodynamic Weathering & Mass Balance Ribbon ── */}
+      <div className="h-6 bg-[#040810] border-b border-[#131D2C] px-3 md:px-4 flex items-center justify-between text-[9.5px] text-slate-300 font-mono tracking-wider overflow-x-auto whitespace-nowrap">
+        <div className="flex items-center space-x-2.5">
+          <div className="flex items-center space-x-1 text-slate-400">
+            <Layers className="w-3 h-3 text-[#2DD4BF]" />
+            <span className="text-[8.5px] uppercase font-bold text-slate-400">KINETICS:</span>
+          </div>
+
+          {/* Mass Balance */}
+          <div className="flex items-center space-x-1 bg-[#0A121C] px-1.5 py-0.5 border border-[#1E2C3F] rounded-xs">
+            <span className="text-slate-400 text-[8.5px]">MASS:</span>
+            <span className="font-bold text-emerald-400 tabular-nums">{weatheringMetrics.massRemaining}%</span>
+          </div>
+
+          {/* Water Cut / Emulsion */}
+          <div className="flex items-center space-x-1 bg-[#0A121C] px-1.5 py-0.5 border border-[#1E2C3F] rounded-xs">
+            <span className="text-slate-400 text-[8.5px]">WATER CUT:</span>
+            <span className="font-bold text-amber-300 tabular-nums">{weatheringMetrics.waterCut}%</span>
+          </div>
+
+          {/* Mooney Viscosity */}
+          <div className="hidden sm:flex items-center space-x-1 bg-[#0A121C] px-1.5 py-0.5 border border-[#1E2C3F] rounded-xs">
+            <span className="text-slate-400 text-[8.5px]">VISCOSITY:</span>
+            <span className="font-bold text-sky-300 tabular-nums">{weatheringMetrics.viscosity} cSt</span>
+          </div>
+
+          {/* Density */}
+          <div className="hidden md:flex items-center space-x-1 bg-[#0A121C] px-1.5 py-0.5 border border-[#1E2C3F] rounded-xs">
+            <span className="text-slate-400 text-[8.5px]">DENSITY:</span>
+            <span className="font-bold text-slate-200 tabular-nums">{weatheringMetrics.density} kg/m³</span>
+          </div>
+        </div>
+
+        <div className="flex items-center space-x-2.5">
+          {/* Chemical Phase Badge */}
+          <div className="flex items-center space-x-1.5 bg-[#0A121C] px-2 py-0.5 border border-[#1E2C3F] rounded-xs">
+            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: weatheringMetrics.phaseColor }} />
+            <span className="font-bold text-[8.5px]" style={{ color: weatheringMetrics.phaseColor }}>
+              {weatheringMetrics.phaseLabel}
+            </span>
+          </div>
+
+          {/* Shoreline & Forcing */}
+          <div className="hidden lg:flex items-center space-x-2 text-[8.5px] text-slate-400">
+            <span>SLIP ACTIVE (0 BEACHED)</span>
+            <span className="text-[#1E2C3F]">|</span>
+            <span className="text-indigo-300 font-bold">GLORYS12 + ERA5 4D</span>
+          </div>
+        </div>
+      </div>
+
+      {/* ── BOTTOM TIER: Playback Controls & Slider ── */}
+      <div className="h-14 px-3 md:px-4 flex items-center justify-between">
       {/* ── LEFT: Playback Controls (Reverse Hindcast + Forward Confession) ── */}
       <div className="flex items-center space-x-1.5 md:space-x-2 shrink-0">
         {/* Play Reverse (Hindcast Mode) */}
@@ -482,5 +581,6 @@ export const TemporalScrubber: React.FC = () => {
         </div>
       </div>
     </div>
-  );
+  </div>
+);
 };

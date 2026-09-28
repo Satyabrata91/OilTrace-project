@@ -124,7 +124,53 @@
           "intersects_90pct": true,
           "min_distance_km": 0.42,
           "ray_trace_score": 0.8912
+        },
+        "cpa_distance_km": 0.0,
+        "cpa_time_diff_hours": 1.2,
+        "gap_intent": {
+          "intent_class": "PROPAGATION_HORIZON_SHADOW",
+          "intent_confidence": 0.85,
+          "closest_station": "Mumbai Coast / JNPT",
+          "coastal_station_dist_nm": 78.9,
+          "coastal_station_dist_km": 146.2,
+          "legal_basis": "Deep Sea Line-of-Sight Shadow (Exonerating Environmental Factor)",
+          "gap_duration_hours": 4.8
+        },
+        "sar_radar_target_match": true,
+        "radar_cross_section_flag": "Active SAR Metallic Radar Target with Suppressed Transponder",
+        "bayesian_likelihood_ratio": 22.08,
+        "log_odds_evidence": 3.095,
+        "bayes_factors": {
+          "cpa_proximity": 8.5,
+          "trajectory_overlap": 5.2,
+          "confession_iou": 3.8,
+          "kinematic_anomaly": 4.2,
+          "flag_state_risk": 1.8,
+          "discharge_speed_corridor": 3.5
         }
+      },
+      "cpa_distance_km": 0.0,
+      "cpa_time_diff_hours": 1.2,
+      "gap_intent": {
+        "intent_class": "PROPAGATION_HORIZON_SHADOW",
+        "intent_confidence": 0.85,
+        "closest_station": "Mumbai Coast / JNPT",
+        "coastal_station_dist_nm": 78.9,
+        "coastal_station_dist_km": 146.2,
+        "legal_basis": "Deep Sea Line-of-Sight Shadow (Exonerating Environmental Factor)",
+        "gap_duration_hours": 4.8
+      },
+      "sar_radar_target_match": true,
+      "radar_cross_section_flag": "Active SAR Metallic Radar Target with Suppressed Transponder",
+      "bayesian_likelihood_ratio": 22.08,
+      "log_odds_evidence": 3.095,
+      "bayes_factors": {
+        "cpa_proximity": 8.5,
+        "trajectory_overlap": 5.2,
+        "confession_iou": 3.8,
+        "kinematic_anomaly": 4.2,
+        "flag_state_risk": 1.8,
+        "discharge_speed_corridor": 3.5
       }
     },
     {
@@ -161,7 +207,51 @@
             "gap_duration_hours": -0.086
           }
         },
-        "narrative": "SECONDARY ATTENTION: PACIFIC VOYAGER (Chemical Tanker) transited south of the 90% origin envelope. Maintained continuous AIS broadcast at normal 12.4 kn cruise speed without loitering or speed drop."
+        "narrative": "SECONDARY ATTENTION: PACIFIC VOYAGER (Chemical Tanker) transited south of the 90% origin envelope. Maintained continuous AIS broadcast at normal 12.4 kn cruise speed without loitering or speed drop.",
+        "cpa_distance_km": 14.2,
+        "cpa_time_diff_hours": 2.0,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        }
+      },
+      "cpa_distance_km": 14.2,
+      "cpa_time_diff_hours": 2.0,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 32.4,
+        "coastal_station_dist_km": 60.0,
+        "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
       }
     },
     {
@@ -237,7 +327,51 @@
             "proximity_score": 0.082
           }
         },
-        "narrative": "CAUSAL VETO APPLIED: MV MAERSK KARACHI is currently 18 km from the detected slick at T=0, leading naive 2D distance filters to flag it. However, 4D backward hindcast establishes that 36 hours ago at spill release time, this ship was moored at JNPT Port (110 km east). Reconstructed route match is 0.0%. Fully exonerated as an innocent passer-by."
+        "narrative": "CAUSAL VETO APPLIED: MV MAERSK KARACHI is currently 18 km from the detected slick at T=0, leading naive 2D distance filters to flag it. However, 4D backward hindcast establishes that 36 hours ago at spill release time, this ship was moored at JNPT Port (110 km east). Reconstructed route match is 0.0%. Fully exonerated as an innocent passer-by.",
+        "cpa_distance_km": 10.72,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        }
+      },
+      "cpa_distance_km": 10.72,
+      "cpa_time_diff_hours": 2.5,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 32.4,
+        "coastal_station_dist_km": 60.0,
+        "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
       }
     },
     {
@@ -264,7 +398,51 @@
         "anomaly_score": 0.084,
         "vessel_type_prior": 0.35,
         "confession_match_score": 0.0,
-        "dominant_factor": "speed_variance"
+        "dominant_factor": "speed_variance",
+        "cpa_distance_km": 14.2,
+        "cpa_time_diff_hours": 2.0,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        }
+      },
+      "cpa_distance_km": 14.2,
+      "cpa_time_diff_hours": 2.0,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 32.4,
+        "coastal_station_dist_km": 60.0,
+        "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
       }
     },
     {
@@ -291,7 +469,51 @@
         "anomaly_score": 0.214,
         "vessel_type_prior": 0.25,
         "confession_match_score": 0.0,
-        "dominant_factor": "vessel_type_prior"
+        "dominant_factor": "vessel_type_prior",
+        "cpa_distance_km": 14.2,
+        "cpa_time_diff_hours": 2.0,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        }
+      },
+      "cpa_distance_km": 14.2,
+      "cpa_time_diff_hours": 2.0,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 32.4,
+        "coastal_station_dist_km": 60.0,
+        "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
       }
     },
     {
@@ -318,7 +540,51 @@
         "anomaly_score": 0.385,
         "vessel_type_prior": 0.6,
         "confession_match_score": 0.0,
-        "dominant_factor": "vessel_type_prior"
+        "dominant_factor": "vessel_type_prior",
+        "cpa_distance_km": 14.2,
+        "cpa_time_diff_hours": 2.0,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        }
+      },
+      "cpa_distance_km": 14.2,
+      "cpa_time_diff_hours": 2.0,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 32.4,
+        "coastal_station_dist_km": 60.0,
+        "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
       }
     },
     {
@@ -345,7 +611,51 @@
         "anomaly_score": 0.298,
         "vessel_type_prior": 0.3,
         "confession_match_score": 0.0,
-        "dominant_factor": "loitering_duration_hours"
+        "dominant_factor": "loitering_duration_hours",
+        "cpa_distance_km": 14.2,
+        "cpa_time_diff_hours": 2.0,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        }
+      },
+      "cpa_distance_km": 14.2,
+      "cpa_time_diff_hours": 2.0,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 32.4,
+        "coastal_station_dist_km": 60.0,
+        "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
       }
     }
   ],

@@ -1,7 +1,7 @@
-# SIH26143 — Detection Subsystem: Model Documentation
+# Satellite SAR Detection Subsystem: Model Architecture & Inference Specification
 
-**Subsystem:** Marine oil-spill Detection (SAR-based), one of four subsystems (Detection / Drift / Attribution / Integration) in the SIH26143 project.
-**Status:** Training and evaluation complete. Final model shipped: `mixed_v2` (whole-scene U-Net) behind a classifier gate.
+**Subsystem:** Marine Oil Spill Detection & Semantic Segmentation (SAR-based).  
+**Status:** Training and evaluation complete. Shipped model cascade: `mixed_v2` (whole-scene U-Net) coupled with ResNet-34 classifier gate.
 
 ---
 

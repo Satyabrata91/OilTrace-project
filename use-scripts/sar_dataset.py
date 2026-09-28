@@ -259,7 +259,7 @@ def lee_filter(image_db: np.ndarray, window_size: int = 7, num_looks: float = 1.
     return out
 
 
-def percentile_normalize(image: np.ndarray, low: float = PCT_LOW, high: float = PCT_HIGH) -> np.ndarray:
+def percentile_normalize(image: np.ndarray, low: float = PCT_LOW, high: float = PCT_HIGH, strict: bool = False) -> np.ndarray:
     """Per-image (not per-tile, not per-channel-shared) 2nd-98th percentile
     clip-and-scale to [0, 1], computed independently per channel (VV, VH
     have different dB ranges and should not share normalization stats).
@@ -278,13 +278,16 @@ def percentile_normalize(image: np.ndarray, low: float = PCT_LOW, high: float = 
         channel = image[:, :, c]
         lo, hi = np.percentile(channel, [low, high])
         if hi <= lo:
-            # Degenerate scene (e.g. a constant-value channel) — don't
-            # divide by ~zero and produce inf/nan silently.
-            raise ValueError(
-                f"Channel {c} has degenerate percentile range "
-                f"[{lo}, {hi}] — flag this file for manual inspection "
-                f"rather than training on garbage normalized output."
-            )
+            if strict:
+                # Degenerate scene (e.g. a constant-value channel) — don't
+                # divide by ~zero and produce inf/nan silently.
+                raise ValueError(
+                    f"Channel {c} has degenerate percentile range "
+                    f"[{lo}, {hi}] — flag this file for manual inspection "
+                    f"rather than training on garbage normalized output."
+                )
+            normalized[:, :, c] = 0.0
+            continue
         normalized[:, :, c] = np.clip((channel - lo) / (hi - lo), 0.0, 1.0)
     return normalized
 

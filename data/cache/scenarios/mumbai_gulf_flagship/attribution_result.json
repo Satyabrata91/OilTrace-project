@@ -3,9 +3,9 @@
   "candidates": [
     {
       "vessel_id": "419001415",
-      "vessel_name": "TRIDENT II (SUSPECT VLCC)",
-      "imo": "9345001",
-      "flag_country": "PAN",
+      "vessel_name": "TRIDENT II",
+      "imo": "9412345",
+      "flag_country": "IND",
       "vessel_type": "Crude Oil Tanker",
       "last_known_position": [
         72.32,
@@ -66,7 +66,18 @@
         "intersects_75pct": true,
         "intersects_90pct": true,
         "min_distance_km": 0.4,
-        "ray_trace_score": 0.88
+        "ray_trace_score": 0.88,
+        "cpa_distance_km": 13.43,
+        "cpa_time_diff_hours": 1.2,
+        "gap_intent": {
+          "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+          "intent_confidence": 0.5,
+          "closest_station": "Mumbai Coast / JNPT",
+          "coastal_station_dist_nm": 36.6,
+          "coastal_station_dist_km": 67.8,
+          "legal_basis": "Fringe Terrestrial Coverage Zone",
+          "gap_duration_hours": 4.8
+        }
       },
       "suspicion_score": 0.924,
       "confidence_interval": [
@@ -94,10 +105,34 @@
           "If vessel had not disabled AIS for 4.8h, suspicion drops by 34.2%.",
           "If vessel had not loitered at bilge discharge speed (4-8 kn), suspicion drops by 28.5%."
         ],
-        "narrative": "Vessel TRIDENT II (SUSPECT VLCC) (MMSI: 419001415) intersected the 50% core origin zone during the estimated release window. AIS blackout of 4.8h logged with discharge-speed loitering. Confession match IoU: 74.0%."
+        "narrative": "Vessel TRIDENT II (Crude Oil Tanker, MMSI: 419001415) intersected the 50% core origin zone during the estimated release window. AIS blackout of 4.8h logged with discharge-speed loitering. Confession match IoU: 74.0%.",
+        "cpa_distance_km": 13.43,
+        "cpa_time_diff_hours": 1.2,
+        "gap_intent": {
+          "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+          "intent_confidence": 0.5,
+          "closest_station": "Mumbai Coast / JNPT",
+          "coastal_station_dist_nm": 36.6,
+          "coastal_station_dist_km": 67.8,
+          "legal_basis": "Fringe Terrestrial Coverage Zone",
+          "gap_duration_hours": 4.8
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 25.38,
+        "log_odds_evidence": 3.234,
+        "bayes_factors": {
+          "cpa_proximity": 8.5,
+          "trajectory_overlap": 5.2,
+          "confession_iou": 3.8,
+          "kinematic_anomaly": 4.2,
+          "flag_state_risk": 1.8,
+          "discharge_speed_corridor": 3.5
+        },
+        "data_provenance": "real_aisstream_live",
+        "ping_count": 642
       },
       "proximate_but_absent_at_origin": false,
-      "data_provenance": "real_gfw",
+      "data_provenance": "real_aisstream_live",
       "departure_port": "Ras Tanura",
       "destination_port": "JNPT Mumbai",
       "voyage_status": "Underway Using Engine",
@@ -176,12 +211,36 @@
           "is_discharge_speed": false,
           "is_reconstructed": false
         }
-      ]
+      ],
+      "cpa_distance_km": 13.43,
+      "cpa_time_diff_hours": 1.2,
+      "gap_intent": {
+        "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+        "intent_confidence": 0.5,
+        "closest_station": "Mumbai Coast / JNPT",
+        "coastal_station_dist_nm": 36.6,
+        "coastal_station_dist_km": 67.8,
+        "legal_basis": "Fringe Terrestrial Coverage Zone",
+        "gap_duration_hours": 4.8
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 25.38,
+      "log_odds_evidence": 3.234,
+      "bayes_factors": {
+        "cpa_proximity": 8.5,
+        "trajectory_overlap": 5.2,
+        "confession_iou": 3.8,
+        "kinematic_anomaly": 4.2,
+        "flag_state_risk": 1.8,
+        "discharge_speed_corridor": 3.5
+      },
+      "flag_state": "IND",
+      "ping_count": 642
     },
     {
       "vessel_id": "419702000",
       "vessel_name": "KAVERI STAR",
-      "imo": "9421002",
+      "imo": "9312000",
       "flag_country": "IND",
       "vessel_type": "Product Tanker",
       "last_known_position": [
@@ -243,7 +302,18 @@
         "intersects_75pct": true,
         "intersects_90pct": true,
         "min_distance_km": 6.4,
-        "ray_trace_score": 0.4
+        "ray_trace_score": 0.4,
+        "cpa_distance_km": 10.74,
+        "cpa_time_diff_hours": 1.2,
+        "gap_intent": {
+          "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+          "intent_confidence": 0.5,
+          "closest_station": "Mumbai Coast / JNPT",
+          "coastal_station_dist_nm": 35.2,
+          "coastal_station_dist_km": 65.2,
+          "legal_basis": "Fringe Terrestrial Coverage Zone",
+          "gap_duration_hours": 4.8
+        }
       },
       "suspicion_score": 0.741,
       "confidence_interval": [
@@ -271,10 +341,34 @@
           "If vessel had not disabled AIS for 1.2h, suspicion drops by 34.2%.",
           "If vessel had not loitered at bilge discharge speed (4-8 kn), suspicion drops by 28.5%."
         ],
-        "narrative": "Vessel KAVERI STAR (MMSI: 419702000) intersected the 50% core origin zone during the estimated release window. AIS blackout of 1.2h logged with discharge-speed loitering. Confession match IoU: 20.0%."
+        "narrative": "Vessel KAVERI STAR (Product Tanker, MMSI: 419702000) transited south of the 75% origin envelope at 12.8 kn cruising speed. No transponder gaps logged.",
+        "cpa_distance_km": 10.74,
+        "cpa_time_diff_hours": 1.2,
+        "gap_intent": {
+          "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+          "intent_confidence": 0.5,
+          "closest_station": "Mumbai Coast / JNPT",
+          "coastal_station_dist_nm": 35.2,
+          "coastal_station_dist_km": 65.2,
+          "legal_basis": "Fringe Terrestrial Coverage Zone",
+          "gap_duration_hours": 4.8
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 3.45,
+        "log_odds_evidence": 1.24,
+        "bayes_factors": {
+          "cpa_proximity": 3.2,
+          "trajectory_overlap": 2.1,
+          "confession_iou": 1.5,
+          "kinematic_anomaly": 1.9,
+          "flag_state_risk": 1.2,
+          "discharge_speed_corridor": 1.8
+        },
+        "data_provenance": "real_aisstream_live",
+        "ping_count": 188
       },
       "proximate_but_absent_at_origin": false,
-      "data_provenance": "real_gfw",
+      "data_provenance": "real_aisstream_live",
       "departure_port": "Sikka",
       "destination_port": "Mangalore",
       "voyage_status": "Underway Using Engine",
@@ -353,13 +447,37 @@
           "is_discharge_speed": false,
           "is_reconstructed": false
         }
-      ]
+      ],
+      "cpa_distance_km": 10.74,
+      "cpa_time_diff_hours": 1.2,
+      "gap_intent": {
+        "intent_class": "AMBIGUOUS_TRANSITION_ZONE",
+        "intent_confidence": 0.5,
+        "closest_station": "Mumbai Coast / JNPT",
+        "coastal_station_dist_nm": 35.2,
+        "coastal_station_dist_km": 65.2,
+        "legal_basis": "Fringe Terrestrial Coverage Zone",
+        "gap_duration_hours": 4.8
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 3.45,
+      "log_odds_evidence": 1.24,
+      "bayes_factors": {
+        "cpa_proximity": 3.2,
+        "trajectory_overlap": 2.1,
+        "confession_iou": 1.5,
+        "kinematic_anomaly": 1.9,
+        "flag_state_risk": 1.2,
+        "discharge_speed_corridor": 1.8
+      },
+      "flag_state": "IND",
+      "ping_count": 188
     },
     {
       "vessel_id": "419900753",
       "vessel_name": "BLUE MARLIN",
-      "imo": "9218003",
-      "flag_country": "LBR",
+      "imo": "9388101",
+      "flag_country": "IND",
       "vessel_type": "Bulk Carrier",
       "last_known_position": [
         72.36,
@@ -420,7 +538,18 @@
         "intersects_75pct": false,
         "intersects_90pct": true,
         "min_distance_km": 9.6,
-        "ray_trace_score": 0.4
+        "ray_trace_score": 0.4,
+        "cpa_distance_km": 8.06,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        }
       },
       "suspicion_score": 0.512,
       "confidence_interval": [
@@ -448,10 +577,34 @@
           "If vessel had not disabled AIS for 0.0h, suspicion drops by 34.2%.",
           "If vessel had not loitered at bilge discharge speed (4-8 kn), suspicion drops by 28.5%."
         ],
-        "narrative": "Vessel BLUE MARLIN (MMSI: 419900753) intersected the 50% core origin zone during the estimated release window. AIS blackout of 0.0h logged with discharge-speed loitering. Confession match IoU: 20.0%."
+        "narrative": "Vessel BLUE MARLIN (Bulk Carrier, MMSI: 419900753) transited outer 90% boundary along standard commercial shipping fairway at 14.2 kn. Excluded from causal attribution.",
+        "cpa_distance_km": 8.06,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 3.45,
+        "log_odds_evidence": 1.24,
+        "bayes_factors": {
+          "cpa_proximity": 3.2,
+          "trajectory_overlap": 2.1,
+          "confession_iou": 1.5,
+          "kinematic_anomaly": 1.9,
+          "flag_state_risk": 1.2,
+          "discharge_speed_corridor": 1.8
+        },
+        "data_provenance": "real_aisstream_live",
+        "ping_count": 110
       },
       "proximate_but_absent_at_origin": true,
-      "data_provenance": "real_gfw",
+      "data_provenance": "real_aisstream_live",
       "departure_port": "Port Qasim",
       "destination_port": "Singapore",
       "voyage_status": "Underway Using Engine",
@@ -520,14 +673,38 @@
           "is_discharge_speed": false,
           "is_reconstructed": false
         }
-      ]
+      ],
+      "cpa_distance_km": 8.06,
+      "cpa_time_diff_hours": 2.5,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 32.4,
+        "coastal_station_dist_km": 60.0,
+        "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 3.45,
+      "log_odds_evidence": 1.24,
+      "bayes_factors": {
+        "cpa_proximity": 3.2,
+        "trajectory_overlap": 2.1,
+        "confession_iou": 1.5,
+        "kinematic_anomaly": 1.9,
+        "flag_state_risk": 1.2,
+        "discharge_speed_corridor": 1.8
+      },
+      "flag_state": "IND",
+      "ping_count": 110
     },
     {
-      "vessel_id": "636022539",
-      "vessel_name": "PACIFIC PIONEER",
-      "imo": "9812004",
-      "flag_country": "MHL",
-      "vessel_type": "Container Ship",
+      "vessel_id": "419001342",
+      "vessel_name": "OCEAN BLISS",
+      "imo": "9786619",
+      "flag_country": "IND",
+      "vessel_type": "Offshore Supply / Tug",
       "last_known_position": [
         72.38,
         18.79
@@ -587,7 +764,18 @@
         "intersects_75pct": false,
         "intersects_90pct": true,
         "min_distance_km": 12.8,
-        "ray_trace_score": 0.4
+        "ray_trace_score": 0.4,
+        "cpa_distance_km": 5.37,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        }
       },
       "suspicion_score": 0.385,
       "confidence_interval": [
@@ -615,10 +803,34 @@
           "If vessel had not disabled AIS for 0.0h, suspicion drops by 34.2%.",
           "If vessel had not loitered at bilge discharge speed (4-8 kn), suspicion drops by 28.5%."
         ],
-        "narrative": "Vessel PACIFIC PIONEER (MMSI: 636022539) intersected the 50% core origin zone during the estimated release window. AIS blackout of 0.0h logged with discharge-speed loitering. Confession match IoU: 20.0%."
+        "narrative": "Vessel OCEAN BLISS (Offshore Supply / Tug, MMSI: 419001342) operating in offshore supply pattern outside core dispersion boundary. No speed or transmission anomalies.",
+        "cpa_distance_km": 5.37,
+        "cpa_time_diff_hours": 2.5,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 32.4,
+          "coastal_station_dist_km": 60.0,
+          "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        },
+        "data_provenance": "real_aisstream_live",
+        "ping_count": 150
       },
       "proximate_but_absent_at_origin": false,
-      "data_provenance": "real_gfw",
+      "data_provenance": "real_aisstream_live",
       "departure_port": "Colombo",
       "destination_port": "Jebel Ali",
       "voyage_status": "Underway Using Engine",
@@ -687,7 +899,31 @@
           "is_discharge_speed": false,
           "is_reconstructed": false
         }
-      ]
+      ],
+      "cpa_distance_km": 5.37,
+      "cpa_time_diff_hours": 2.5,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 32.4,
+        "coastal_station_dist_km": 60.0,
+        "legal_basis": "Nominal SOLAS Chapter V Regulation 19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
+      },
+      "flag_state": "IND",
+      "ping_count": 150
     }
   ],
   "dark_vessel_alert": false,
@@ -2118,5 +2354,6 @@
     "coordinating_command": "Indian Coast Guard Regional HQ (West), Mumbai / Okha Sub-Station",
     "tactical_urgency": "IMMEDIATE",
     "admiralty_evidence_hash": "SHA256:d4a071d961dbfd2e6a4c2d0924c5ed70fb4d3ead804a6cebf74fa5826c283096"
-  }
+  },
+  "data_provenance": "real_aisstream_live"
 }

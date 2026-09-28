@@ -3,7 +3,7 @@ import { useOilTraceStore } from '../../store/useOilTraceStore';
 import { ScenarioItem } from '../../types';
 import {
   Plus, Search, Grid, List, Layers, Ship, Droplet, AlertCircle, ArrowRight, X,
-  Upload, MapPin, Calendar, ChevronRight, Star, Trash2
+  Upload, MapPin, Calendar, ChevronRight, Star, Trash2, AlertTriangle
 } from 'lucide-react';
 
 // Offline-ready scenario cards with local tactical previews
@@ -28,7 +28,15 @@ interface CreateModalState {
 }
 
 export const ScenarioPickerScreen: React.FC = () => {
-  const { availableScenarios, isLoadingScenarios, loadScenario, refreshScenarios, createCustomScenario, deleteScenario } = useOilTraceStore();
+  const {
+    availableScenarios,
+    isLoadingScenarios,
+    loadScenario,
+    loadScenarioScene,
+    refreshScenarios,
+    createCustomScenario,
+    deleteScenario,
+  } = useOilTraceStore();
   const [activeTab, setActiveTab] = useState<'all' | 'recent' | 'training' | 'custom'>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,16 +48,40 @@ export const ScenarioPickerScreen: React.FC = () => {
     isDragging: false, isCreating: false, error: null,
   });
 
-  const handleDeleteScenario = async (e: React.MouseEvent, scenarioId: string, name: string) => {
+  const [deleteModal, setDeleteModal] = useState<{
+    isOpen: boolean;
+    scenarioId: string | null;
+    name: string;
+    error: string | null;
+  }>({
+    isOpen: false,
+    scenarioId: null,
+    name: '',
+    error: null,
+  });
+
+  const handleOpenDeleteModal = (e: React.MouseEvent, scenarioId: string, name: string) => {
     e.stopPropagation();
-    if (!window.confirm(`Delete scenario "${name}" and purge all cached drift simulations, trajectories, and report artifacts?`)) {
-      return;
-    }
-    setDeletingId(scenarioId);
+    setDeleteModal({
+      isOpen: true,
+      scenarioId,
+      name,
+      error: null,
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteModal.scenarioId) return;
+    const targetId = deleteModal.scenarioId;
+    setDeletingId(targetId);
     try {
-      await deleteScenario(scenarioId);
+      await deleteScenario(targetId);
+      setDeleteModal({ isOpen: false, scenarioId: null, name: '', error: null });
     } catch (err: any) {
-      alert(`Failed to delete scenario: ${err.message || err}`);
+      setDeleteModal((prev) => ({
+        ...prev,
+        error: err.message || 'Failed to delete scenario and purge artifacts.',
+      }));
     } finally {
       setDeletingId(null);
     }
@@ -202,10 +234,10 @@ export const ScenarioPickerScreen: React.FC = () => {
 
               if (viewMode === 'grid') {
                 return (
-                  <button
+                  <div
                     key={s.scenario_id}
-                    onClick={() => loadScenario(s)}
-                    className="group relative overflow-hidden border border-[#1D2E42] bg-[#0A121C] hover:border-[#2DD4BF] transition-all text-left"
+                    onClick={() => loadScenarioScene(s)}
+                    className="group relative overflow-hidden border border-[#1D2E42] bg-[#0A121C] hover:border-[#2DD4BF] transition-all text-left cursor-pointer flex flex-col justify-between"
                     style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.5)' }}
                   >
                     {/* Card image with tactical radar crosshairs and scanning sweep */}
@@ -253,9 +285,9 @@ export const ScenarioPickerScreen: React.FC = () => {
                         {s.scenario_id !== 'mumbai_gulf_flagship' && (
                           <button
                             type="button"
-                            onClick={(e) => handleDeleteScenario(e, s.scenario_id, s.name)}
+                            onClick={(e) => handleOpenDeleteModal(e, s.scenario_id, s.name)}
                             disabled={deletingId === s.scenario_id}
-                            className="p-1 bg-[#060B11]/90 border border-rose-900/60 hover:border-rose-500 text-rose-400 hover:text-rose-200 transition-colors rounded-sm shadow-sm"
+                            className="p-1 bg-[#060B11]/90 border border-rose-900/60 hover:border-rose-500 text-rose-400 hover:text-rose-200 transition-colors rounded-sm shadow-sm cursor-pointer"
                             title="Delete scenario and purge all cached artifacts"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -299,13 +331,35 @@ export const ScenarioPickerScreen: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* High-contrast action button */}
-                      <div className="mt-3.5 w-full bg-[#1E2C3F] group-hover:bg-[#2DD4BF] text-[#2DD4BF] group-hover:text-[#060B11] text-[10px] font-mono font-bold py-2 px-3 rounded-sm flex items-center justify-center space-x-2 transition-all">
-                        <span>LAUNCH INVESTIGATION</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                      {/* Action buttons row */}
+                      <div className="mt-3.5 grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            loadScenarioScene(s);
+                          }}
+                          className="bg-[#1E2C3F] hover:bg-[#2DD4BF] text-[#2DD4BF] hover:text-[#060B11] text-[10px] font-mono font-bold py-2 px-2 rounded-sm flex items-center justify-center space-x-1.5 transition-all cursor-pointer"
+                        >
+                          <Layers className="w-3.5 h-3.5" />
+                          <span>STEP 1: DETECT</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            loadScenario(s);
+                          }}
+                          className="bg-[#060B11] hover:bg-slate-700 border border-[#1D2E42] text-slate-300 hover:text-white text-[10px] font-mono font-bold py-2 px-2 rounded-sm flex items-center justify-center space-x-1 transition-all cursor-pointer"
+                          title="Run full 3-step investigation immediately"
+                        >
+                          <span>RUN ALL</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     </div>
-                  </button>
+                  </div>
                 );
               }
 
@@ -313,7 +367,7 @@ export const ScenarioPickerScreen: React.FC = () => {
               return (
                 <div
                   key={s.scenario_id}
-                  onClick={() => loadScenario(s)}
+                  onClick={() => loadScenarioScene(s)}
                   className="group w-full flex items-center space-x-4 border border-[#1D2E42] bg-[#0A121C] hover:border-[#2DD4BF] p-4 transition-all text-left cursor-pointer"
                 >
                   <div className="w-20 h-16 shrink-0 overflow-hidden">
@@ -328,12 +382,22 @@ export const ScenarioPickerScreen: React.FC = () => {
                     <div className="text-[10px] text-slate-500 mt-1 truncate">{s.description}</div>
                   </div>
                   <div className="flex items-center space-x-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        loadScenario(s);
+                      }}
+                      className="px-2.5 py-1 text-[10px] font-mono font-bold bg-[#1E2C3F] hover:bg-[#2DD4BF] text-[#2DD4BF] hover:text-[#060B11] rounded-sm transition-colors cursor-pointer"
+                    >
+                      RUN ALL
+                    </button>
                     {s.scenario_id !== 'mumbai_gulf_flagship' && (
                       <button
                         type="button"
-                        onClick={(e) => handleDeleteScenario(e, s.scenario_id, s.name)}
+                        onClick={(e) => handleOpenDeleteModal(e, s.scenario_id, s.name)}
                         disabled={deletingId === s.scenario_id}
-                        className="p-1.5 bg-[#060B11] border border-rose-900/60 hover:border-rose-500 text-rose-400 hover:text-rose-200 transition-colors rounded-sm"
+                        className="p-1.5 bg-[#060B11] border border-rose-900/60 hover:border-rose-500 text-rose-400 hover:text-rose-200 transition-colors rounded-sm cursor-pointer"
                         title="Delete scenario and purge all cached artifacts"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -526,6 +590,96 @@ export const ScenarioPickerScreen: React.FC = () => {
                   <>
                     <Layers className="w-3.5 h-3.5" />
                     <span>CREATE & DETECT</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tactical Scenario Purge Confirmation Modal */}
+      {deleteModal.isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-[#070C14] border border-rose-500/40 w-full max-w-md shadow-2xl overflow-hidden font-mono text-slate-200 rounded-sm">
+            {/* Modal Header */}
+            <div className="p-3.5 bg-[#0A121C] border-b border-[#1E2C3F] flex items-center justify-between">
+              <div className="flex items-center space-x-2.5">
+                <div className="w-6 h-6 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center">
+                  <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                </div>
+                <span className="text-xs font-bold text-slate-100 tracking-wider uppercase">
+                  CONFIRM SCENARIO PURGE
+                </span>
+              </div>
+              <button
+                onClick={() => setDeleteModal({ isOpen: false, scenarioId: null, name: '', error: null })}
+                className="p-1 text-slate-400 hover:text-slate-100 hover:bg-[#1E2C3F] rounded transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-4 space-y-3.5">
+              <div className="text-xs text-slate-300 font-sans leading-relaxed">
+                Are you sure you want to permanently delete scenario{' '}
+                <strong className="text-amber-300 font-mono font-bold">"{deleteModal.name}"</strong>?
+              </div>
+
+              <div className="p-3 bg-[#0D1522] border border-[#1E2C3F] rounded-xs space-y-1.5 text-[11px] text-slate-400">
+                <div className="text-[10px] text-slate-300 font-bold uppercase tracking-wider mb-1">
+                  Purge Scope:
+                </div>
+                <div className="flex items-center space-x-1.5 text-slate-300">
+                  <span className="text-rose-400">✕</span>
+                  <span>OpenDrift Lagrangian ensemble simulations & trajectories</span>
+                </div>
+                <div className="flex items-center space-x-1.5 text-slate-300">
+                  <span className="text-rose-400">✕</span>
+                  <span>AIS vessel presence & dark-vessel attribution cache</span>
+                </div>
+                <div className="flex items-center space-x-1.5 text-slate-300">
+                  <span className="text-rose-400">✕</span>
+                  <span>Admiralty forensic PDF dossiers and telemetry traces</span>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-2 text-[10.5px] text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2.5 py-1.5 rounded-xs">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span>This action cannot be undone. Benchmark scenarios remain protected.</span>
+              </div>
+
+              {deleteModal.error && (
+                <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/40 px-3 py-2">
+                  ⚠ {deleteModal.error}
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-3.5 bg-[#0A121C] border-t border-[#1E2C3F] flex justify-end space-x-2.5">
+              <button
+                onClick={() => setDeleteModal({ isOpen: false, scenarioId: null, name: '', error: null })}
+                disabled={Boolean(deletingId)}
+                className="px-3.5 py-1.5 text-xs font-mono border border-[#1E2C3F] text-slate-400 hover:text-white hover:border-slate-400 transition-colors rounded-xs cursor-pointer"
+              >
+                CANCEL
+              </button>
+              <button
+                onClick={handleConfirmDelete}
+                disabled={Boolean(deletingId)}
+                className="px-4 py-1.5 text-xs font-mono font-bold bg-rose-600 hover:bg-rose-500 text-white flex items-center space-x-1.5 rounded-xs transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {deletingId ? (
+                  <>
+                    <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <span>PURGING...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>PURGE SCENARIO</span>
                   </>
                 )}
               </button>

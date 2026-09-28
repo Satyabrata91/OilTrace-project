@@ -10,6 +10,7 @@ export function useStreamlinesLayer(
   isVisible: boolean
 ) {
   const playbackTimeHours = useOilTraceStore((s) => s.playbackTimeHours);
+  const detection = useOilTraceStore((s) => s.detection);
 
   // 1. Static Setup: Full Ensemble Dispersion Fan, Lagrangian Ribbon, and Layers
   useEffect(() => {
@@ -141,9 +142,9 @@ export function useStreamlinesLayer(
         type: 'circle',
         source: headsSourceId,
         paint: {
-          'circle-radius': 7,
-          'circle-color': '#2DD4BF',
-          'circle-opacity': 0.45,
+          'circle-radius': 8,
+          'circle-color': ['coalesce', ['get', 'color'], '#2DD4BF'],
+          'circle-opacity': 0.55,
         },
       });
 
@@ -152,16 +153,42 @@ export function useStreamlinesLayer(
         type: 'circle',
         source: headsSourceId,
         paint: {
-          'circle-radius': 3.2,
+          'circle-radius': 3.5,
           'circle-color': '#FFFFFF',
-          'circle-stroke-width': 1.5,
-          'circle-stroke-color': '#0F766E',
+          'circle-stroke-width': 1.6,
+          'circle-stroke-color': ['coalesce', ['get', 'strokeColor'], '#0F766E'],
         },
       });
     }
 
     // E. Discharge Origin Beacon (Pulsing release beacon at estimated onset position)
-    const originPoint = ribbonCoords.length > 0 ? ribbonCoords[0] : [0, 0];
+    let originPoint: [number, number] = ribbonCoords.length > 0 ? ribbonCoords[0] : [0, 0];
+    if (driftRun?.origin_zone?.p50) {
+      const p50Geom = driftRun.origin_zone.p50 as any;
+      const allPoints: [number, number][] = [];
+      if (p50Geom?.type === 'MultiPolygon' && Array.isArray(p50Geom.coordinates)) {
+        for (const poly of p50Geom.coordinates) {
+          if (Array.isArray(poly) && Array.isArray(poly[0])) {
+            for (const pt of poly[0]) {
+              if (Array.isArray(pt) && typeof pt[0] === 'number' && !isNaN(pt[0])) {
+                allPoints.push([pt[0], pt[1]]);
+              }
+            }
+          }
+        }
+      } else if (Array.isArray(p50Geom?.coordinates) && Array.isArray(p50Geom.coordinates[0])) {
+        for (const pt of p50Geom.coordinates[0]) {
+          if (Array.isArray(pt) && typeof pt[0] === 'number' && !isNaN(pt[0])) {
+            allPoints.push([pt[0], pt[1]]);
+          }
+        }
+      }
+      if (allPoints.length > 1) {
+        const cx = allPoints.reduce((s: number, p: [number, number]) => s + p[0], 0) / allPoints.length;
+        const cy = allPoints.reduce((s: number, p: [number, number]) => s + p[1], 0) / allPoints.length;
+        originPoint = [Number(cx.toFixed(5)), Number(cy.toFixed(5))];
+      }
+    }
     if (!map.getSource(beaconSourceId)) {
       map.addSource(beaconSourceId, {
         type: 'geojson',
@@ -237,14 +264,21 @@ export function useStreamlinesLayer(
     return driftRun.members
       .map((m) => {
         const rawCoords = m.backward_track.map((pt) => [pt.lon, pt.lat] as [number, number]);
+        const timestamps = m.backward_track.map((pt) => new Date(pt.t).getTime());
         if (rawCoords.length < 2) return null;
         return {
           member_id: m.member_id,
           windage_coefficient: m.windage_coefficient,
           fullCoords: rawCoords,
+          timestamps,
         };
       })
-      .filter(Boolean) as { member_id: number | string; windage_coefficient: number; fullCoords: [number, number][] }[];
+      .filter(Boolean) as {
+        member_id: number | string;
+        windage_coefficient: number;
+        fullCoords: [number, number][];
+        timestamps: number[];
+      }[];
   }, [driftRun]);
 
   // 2. High-performance Scrubber Animation (Physical chronological forward advection: Origin -> Slick)
@@ -255,47 +289,70 @@ export function useStreamlinesLayer(
     const headsSource = map.getSource('particle-heads-source') as maplibregl.GeoJSONSource | undefined;
     if (!streamSource || !headsSource) return;
 
-    // Calculate dynamic simulation window from forcing or trajectory timestamps
-    let simWindowHours = 48.0;
-    if (driftRun?.forcing?.window_start && driftRun?.forcing?.window_end) {
-      const startMs = new Date(driftRun.forcing.window_start).getTime();
-      const endMs = new Date(driftRun.forcing.window_end).getTime();
-      if (!isNaN(startMs) && !isNaN(endMs) && endMs > startMs) {
-        simWindowHours = Math.max(6.0, (endMs - startMs) / (3600 * 1000));
-      }
-    } else {
-      const firstTrack = driftRun?.members?.[0]?.backward_track;
-      if (firstTrack && firstTrack.length >= 2) {
-        const t0 = new Date(firstTrack[0].t).getTime();
-        const tEnd = new Date(firstTrack[firstTrack.length - 1].t).getTime();
-        if (!isNaN(t0) && !isNaN(tEnd) && tEnd > t0) {
-          simWindowHours = Math.max(6.0, (tEnd - t0) / (3600 * 1000));
+    let onsetHours = 20.0;
+    if (driftRun?.origin_zone?.estimated_onset_time && detection?.detected_at) {
+      const onsetMs = new Date(driftRun.origin_zone.estimated_onset_time).getTime();
+      const detMs = new Date(detection.detected_at).getTime();
+      if (!isNaN(onsetMs) && !isNaN(detMs) && detMs > onsetMs) {
+        const diffHours = (detMs - onsetMs) / (3600 * 1000);
+        if (diffHours >= 1.0 && diffHours <= 48.0) {
+          onsetHours = Math.round(diffHours * 10) / 10;
         }
       }
     }
 
-    // Normalization: -simWindowHours (origin/onset) -> 0.0, 0.0h (satellite detection horizon) -> 1.0
-    const timeFraction = Math.max(0.0, Math.min(1.0, (playbackTimeHours + simWindowHours) / simWindowHours));
+    const detMs = detection?.detected_at ? new Date(detection.detected_at).getTime() : NaN;
+    const rawTargetMs = !isNaN(detMs) ? detMs + playbackTimeHours * 3600 * 1000 : null;
+    const targetTimeMs = rawTargetMs !== null ? Math.max(detMs - onsetHours * 3600 * 1000, rawTargetMs) : null;
 
     const streamFeatures: any[] = [];
     const headFeatures: any[] = [];
 
     cachedMemberTracks.forEach((m, idx) => {
       const fullCoords = m.fullCoords;
+      const timestamps = m.timestamps;
+      const nPts = fullCoords.length;
 
-      // Exact position of the advecting droplet along the track at current playback time
-      const exactIndex = (fullCoords.length - 1) * timeFraction;
-      const lowIdx = Math.floor(exactIndex);
-      const highIdx = Math.min(fullCoords.length - 1, lowIdx + 1);
-      const subFrac = exactIndex - lowIdx;
+      const tau = Math.max(0.0, Math.min(1.0, (playbackTimeHours + onsetHours) / onsetHours));
+      const exactIndex = (nPts - 1) * tau;
+      const timeFraction = tau;
 
-      const currentLon = fullCoords[lowIdx][0] + (fullCoords[highIdx][0] - fullCoords[lowIdx][0]) * subFrac;
-      const currentLat = fullCoords[lowIdx][1] + (fullCoords[highIdx][1] - fullCoords[lowIdx][1]) * subFrac;
+      // Publication-grade Catmull-Rom cubic spline interpolation for C1-continuous advection
+      const i1 = Math.floor(exactIndex);
+      const i2 = Math.min(nPts - 1, i1 + 1);
+      const i0 = Math.max(0, i1 - 1);
+      const i3 = Math.min(nPts - 1, i2 + 1);
+      const t = exactIndex - i1;
+      const t2 = t * t;
+      const t3 = t2 * t;
+
+      const p0 = fullCoords[i0];
+      const p1 = fullCoords[i1];
+      const p2 = fullCoords[i2];
+      const p3 = fullCoords[i3];
+
+      const currentLon = 0.5 * (
+        (2 * p1[0]) +
+        (-p0[0] + p2[0]) * t +
+        (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
+        (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
+      );
+      const currentLat = 0.5 * (
+        (2 * p1[1]) +
+        (-p0[1] + p2[1]) * t +
+        (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
+        (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
+      );
+
+      // Dynamic chemical phase coloring:
+      // Fresh release: Cyan/Sky Blue (#38BDF8) -> Emulsifying: Teal (#2DD4BF) -> Mousse: Amber/Ochre (#F59E0B)
+      const headColor = timeFraction < 0.25 ? '#38BDF8' : (timeFraction < 0.65 ? '#2DD4BF' : '#F59E0B');
+      const strokeColor = timeFraction < 0.25 ? '#0284C7' : (timeFraction < 0.65 ? '#0F766E' : '#B45309');
 
       // Particle leading droplet head
       headFeatures.push({
         type: 'Feature',
-        properties: { id: idx, isCore: true },
+        properties: { id: idx, isCore: true, color: headColor, strokeColor: strokeColor },
         geometry: { type: 'Point', coordinates: [currentLon, currentLat] },
       });
 
@@ -329,7 +386,7 @@ export function useStreamlinesLayer(
       }
 
       // Advection trail from origin up to current scrubbed position
-      const originPath = fullCoords.slice(0, lowIdx + 1);
+      const originPath = fullCoords.slice(0, i1 + 1);
       const trail = [...originPath, [currentLon, currentLat]];
 
       streamFeatures.push({
@@ -339,22 +396,28 @@ export function useStreamlinesLayer(
       });
     });
 
-    streamSource.setData({
-      type: 'FeatureCollection',
-      features: streamFeatures,
+    const animId = requestAnimationFrame(() => {
+      streamSource.setData({
+        type: 'FeatureCollection',
+        features: streamFeatures,
+      });
+
+      headsSource.setData({
+        type: 'FeatureCollection',
+        features: headFeatures,
+      });
+
+      // Pulse the discharge origin beacon when near onset window
+      if (map.getLayer('discharge-beacon-ping')) {
+        const nearOnset = Math.abs(playbackTimeHours - (-onsetHours)) <= 2.5;
+        const onsetProximity = Math.max(0.1, 1.0 - Math.abs(playbackTimeHours - (-onsetHours)) / 5.0);
+        map.setPaintProperty('discharge-beacon-ping', 'circle-radius', nearOnset ? 14 + onsetProximity * 12 : 10);
+        map.setPaintProperty('discharge-beacon-ping', 'circle-opacity', nearOnset ? 0.2 + onsetProximity * 0.35 : 0.1);
+      }
     });
 
-    headsSource.setData({
-      type: 'FeatureCollection',
-      features: headFeatures,
-    });
-
-    // Pulse the discharge origin beacon when near onset window
-    if (map.getLayer('discharge-beacon-ping')) {
-      const nearOnset = playbackTimeHours <= -(simWindowHours * 0.35) && playbackTimeHours >= -simWindowHours;
-      const onsetProximity = Math.max(0.1, 1.0 - Math.abs(playbackTimeHours + simWindowHours * 0.5) / (simWindowHours * 0.5));
-      map.setPaintProperty('discharge-beacon-ping', 'circle-radius', nearOnset ? 14 + onsetProximity * 12 : 10);
-      map.setPaintProperty('discharge-beacon-ping', 'circle-opacity', nearOnset ? 0.2 + onsetProximity * 0.35 : 0.1);
-    }
-  }, [map, mapLoaded, cachedMemberTracks, playbackTimeHours, isVisible, driftRun]);
+    return () => {
+      cancelAnimationFrame(animId);
+    };
+  }, [map, mapLoaded, cachedMemberTracks, playbackTimeHours, isVisible, driftRun, detection]);
 }

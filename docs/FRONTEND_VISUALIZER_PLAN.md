@@ -1,9 +1,9 @@
-# OilTrace — World-Class Maritime Forensics Visualizer & Tactical Command Dashboard
-## Master UI/UX Architecture, Interaction Flows, and Engineering Specification (SIH26143 — NTRO)
+# OilTrace — Tactical Geospatial Visualizer & Maritime Command Dashboard
+## System Architecture, Geospatial Layering, and Forensic HUD Specification
 
-**Document Version:** 2.0.0 (Comprehensive Master Specification)  
-**Classification:** Operational / NTRO Tactical Maritime Domain Awareness (MDA)  
-**Target Delivery:** High-Impact Grand Finale Defense & Live Operations Center  
+**Document Version:** 2.0.0 (Technical Specification)  
+**Classification:** Operational Maritime Domain Awareness (MDA) & Forensic Analysis  
+**Audience:** Remote Sensing Analysts, Maritime Operators, Research Engineers  
 
 ---
 

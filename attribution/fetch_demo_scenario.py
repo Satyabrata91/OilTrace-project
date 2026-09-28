@@ -1,50 +1,13 @@
 """
-SIH26143 — Attribution subsystem
-End-to-end (for this subsystem) demo-scenario builder, v2.
+attribution/fetch_demo_scenario.py — Multi-Source Scenario Builder & Cache Ingestion
 
-WHAT CHANGED FROM THE PRIOR CHAT'S VERSION
----------------------------------------------
-The prior `fetch_demo_scenario.py` only did steps 1-2 (presence + gaps) and
-left everything else as a separate, disconnected `scorer_stub.py` with a
-naive heuristic. This version:
-
-  1. Pulls presence at vessel-level granularity (group_by=MMSI, not FLAG —
-     see gfw_client.py docstring point 2), plus gaps, loitering, encounters,
-     AND the SAR dark-vessel cross-check — five real GFW pulls instead of
-     two, matching Project Doc Section 7.1's full data-source list.
-  2. Folds in any accumulated real AISstream live capture for the same
-     region, if present, for the two features that GFW's gridded presence
-     data structurally cannot provide (speed variance, heading-change rate).
-  3. Resolves real vessel identity (name/flag/type) for the top-N vessels
-     by anomaly score, via the Vessels API — so `vessel_name` and
-     `vessel_type_prior` in the output aren't permanently null.
-  4. Runs the real IsolationForest scorer (scorer.py), not a hand-rolled
-     gap-duration heuristic.
-  5. Constructs a first-pass `dark_vessel_alert` using the real SAR
-     cross-check: if GFW's own radar-vs-AIS mismatch layer shows unmatched
-     detections in the window with no strong AIS candidate nearby, that's
-     flagged — matching Project Doc Section 7.5's requirement that this be
-     a first-class output, not an afterthought.
-  6. Writes one combined, schema-shaped draft of `attribution_result.json`
-     to data/cache/, in addition to the individual raw-pull caches (kept
-     for debugging/re-use, same as before).
-
-STILL A DRAFT, NOT THE REAL attribution_result.json
-------------------------------------------------------
-`proximity_score`, `confession_match_score`, `suspicion_score`, and
-`confidence_interval` are still placeholders — see scorer.py's docstring.
-This is honest and expected at this stage (Drift subsystem hasn't started
-per PROJECT_STATE.md), not a bug in this file.
-
-I have NOT run this against the live GFW/AISstream services myself — no
-network path from this sandbox. Every endpoint shape used here was
-re-verified against GFW's current live documentation before writing this
-(see gfw_client.py's docstring for citations), but this is still the
-first real end-to-end run. Please run it and paste back:
-  - console output in full
-  - if anything 4xx/5xx's, the full error body (not paraphrased)
-  - the resulting attribution_stub_result.json so we can sanity-check the
-    real feature distributions together
+Orchestrates multi-source AIS intelligence acquisition across geographical regions of interest:
+1. Ingests gridded vessel presence (group_by=MMSI) and spatio-temporal gap events via GFW API.
+2. Ingests loitering and encounter behavior events.
+3. Integrates uncooperative dark vessel radar contacts via SAR cross-check (`matched=false`).
+4. Reconciles high-frequency local AISstream pings to calculate kinematic parameters (speed variance, heading rate).
+5. Resolves registry metadata (vessel name, flag state, vessel type prior) for ranked candidates.
+6. Executes Isolation Forest multi-factor anomaly scoring and persists canonical attribution fixtures.
 """
 
 from __future__ import annotations

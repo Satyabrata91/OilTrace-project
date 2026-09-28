@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useOilTraceStore } from '../../store/useOilTraceStore';
-import { submitAnalystFeedback } from '../../api/oiltraceApi';
+import { submitAnalystFeedback, fetchSatellitePasses } from '../../api/oiltraceApi';
 import {
   Satellite,
   Radio,
@@ -13,25 +13,29 @@ import {
   Send,
   RefreshCw,
   Compass,
+  Search,
 } from 'lucide-react';
 
 export const LiveSurveillanceScreen: React.FC = () => {
-  const { detection, attribution, setActiveScreen } = useOilTraceStore();
+  const { detection, attribution, setActiveScreen, liveFleet, setCameraTarget } = useOilTraceStore();
   const [taskingDispatched, setTaskingDispatched] = useState<boolean>(false);
   const [satellitePasses, setSatellitePasses] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   useEffect(() => {
-    fetch('/api/surveillance/satellite-passes')
-      .then((res) => (res.ok ? res.json() : null))
+    const lon = detection?.centroid?.[0] ?? 72.42;
+    const lat = detection?.centroid?.[1] ?? 18.82;
+    fetchSatellitePasses(lon, lat, detection?.spill_id)
       .then((data) => {
         if (data?.passes?.length) {
           setSatellitePasses(data.passes);
         }
       })
       .catch((err) => console.warn('Failed to load satellite passes:', err));
-  }, []);
+  }, [detection]);
 
   const handleDispatchTasking = async () => {
+    if (!detection) return;
     setTaskingDispatched(true);
     try {
       await submitAnalystFeedback({
@@ -62,7 +66,7 @@ export const LiveSurveillanceScreen: React.FC = () => {
           </h1>
           <p className="text-xs text-slate-400 mt-1 max-w-3xl leading-relaxed">
             Real-time constellation scheduling and Coast Guard intercept geometry for active spill sector:
-            <span className="text-[#2DD4BF] font-bold"> {detection.spill_id}</span>. Evaluates orbital look-windows
+            <span className="text-[#2DD4BF] font-bold"> {detection?.spill_id || 'STANDBY'}</span>. Evaluates orbital look-windows
             for Sentinel-1, RISAT-1A (EOS-04), and airborne patrol assets.
           </p>
         </div>
@@ -121,7 +125,7 @@ export const LiveSurveillanceScreen: React.FC = () => {
               <div className="flex justify-between items-center">
                 <span className="text-slate-400">PROJECTED ESCAPE VECTOR CENTROID:</span>
                 <span className="text-[#2DD4BF] font-bold tabular-nums">
-                  [{detection.centroid[0].toFixed(4)}°E, {detection.centroid[1].toFixed(4)}°N]
+                  [{detection?.centroid ? `${detection.centroid[0].toFixed(4)}°E, ${detection.centroid[1].toFixed(4)}°N` : '72.4200°E, 18.8200°N'}]
                 </span>
               </div>
               <div className="flex justify-between items-center text-[11px]">
@@ -198,7 +202,9 @@ export const LiveSurveillanceScreen: React.FC = () => {
                       <tr>
                         <td className="py-2 px-2 font-bold text-slate-100">Sentinel-1D</td>
                         <td className="py-2 px-2">C-Band SAR (VV/VH)</td>
-                        <td className="py-2 px-2 tabular-nums">{detection.detected_at.replace('T', ' ').substring(0, 16)} UTC</td>
+                        <td className="py-2 px-2 tabular-nums">
+                          {detection?.detected_at ? detection.detected_at.replace('T', ' ').substring(0, 16) : 'Pass: 08:30'} UTC
+                        </td>
                         <td className="py-2 px-2">68.4° (Optimal)</td>
                         <td className="py-2 px-2 text-[#2DD4BF]">94.2% Area Coverage</td>
                         <td className="py-2 px-2 text-right text-emerald-400 font-bold">CONFIRMED</td>
@@ -273,6 +279,93 @@ export const LiveSurveillanceScreen: React.FC = () => {
               Territorial Waters Act 1976 and UNCLOS Article 211(5). Valid for maritime seizure warrant.
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Full Width Section: Live Persistent AIS Maritime Traffic Monitor */}
+      <div className="border border-[#1D2E42] bg-[#0A121C] p-5 space-y-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-[#1D2E42] pb-3">
+          <div className="flex items-center space-x-2">
+            <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
+            <span className="font-bold text-xs text-slate-100 tracking-wider">
+              REAL-TIME AIS VESSEL SURVEILLANCE FLEET ({liveFleet.length} VESSELS LOGGED IN ARABIAN SEA / INDIAN EEZ)
+            </span>
+          </div>
+          <div className="flex items-center space-x-3 w-full md:w-auto">
+            <div className="relative flex-1 md:w-72">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
+              <input
+                type="text"
+                placeholder="Search MMSI or Vessel Name..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-[#060B11] border border-[#1D2E42] pl-8 pr-2.5 py-1 text-xs text-slate-200 focus:border-[#2DD4BF] outline-none font-mono"
+              />
+            </div>
+            <span className="text-[10px] text-emerald-400 px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/30 font-bold shrink-0">
+              PERSISTENT SQLITE WAL FEED
+            </span>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto max-h-72 overflow-y-auto">
+          <table className="w-full text-[11px] text-left">
+            <thead className="sticky top-0 bg-[#0A121C] z-10">
+              <tr className="border-b border-[#1D2E42] text-slate-400 text-[10px]">
+                <th className="py-2 px-2">VESSEL NAME / MMSI</th>
+                <th className="py-2 px-2">TYPE</th>
+                <th className="py-2 px-2">POSITION (LAT / LON)</th>
+                <th className="py-2 px-2">SOG / COG</th>
+                <th className="py-2 px-2">DRAUGHT</th>
+                <th className="py-2 px-2">LAST FIX (UTC)</th>
+                <th className="py-2 px-2 text-right">ACTION</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#1D2E42]/50 text-slate-300">
+              {liveFleet
+                .filter((v) => {
+                  if (!searchQuery.trim()) return true;
+                  const q = searchQuery.toLowerCase();
+                  return v.mmsi.toLowerCase().includes(q) || (v.ship_name && v.ship_name.toLowerCase().includes(q));
+                })
+                .slice(0, 50)
+                .map((v) => (
+                  <tr key={v.mmsi} className="hover:bg-[#0F1926] transition-colors">
+                    <td className="py-2 px-2 font-bold text-slate-100">
+                      <div className="text-slate-100">{v.ship_name}</div>
+                      <div className="text-[9px] text-slate-400">MMSI: {v.mmsi}</div>
+                    </td>
+                    <td className="py-2 px-2 text-slate-300">{v.vessel_type || 'Cargo/Tanker'}</td>
+                    <td className="py-2 px-2 text-slate-300 tabular-nums font-mono">
+                      {v.lat.toFixed(4)}°N, {v.lon.toFixed(4)}°E
+                    </td>
+                    <td className="py-2 px-2 text-slate-200 tabular-nums">
+                      <span className={v.sog >= 4 && v.sog <= 8 ? 'text-amber-300 font-bold' : 'text-slate-200'}>
+                        {v.sog.toFixed(1)} kn
+                      </span>{' '}
+                      / {v.cog.toFixed(0)}°
+                    </td>
+                    <td className="py-2 px-2 text-slate-400 tabular-nums">
+                      {v.draught ? `${v.draught.toFixed(1)} m` : '—'}
+                    </td>
+                    <td className="py-2 px-2 text-slate-400 tabular-nums">
+                      {(v.timestamp || '').replace('T', ' ').substring(0, 19)} UTC
+                    </td>
+                    <td className="py-2 px-2 text-right">
+                      <button
+                        onClick={() => {
+                          setCameraTarget([v.lon, v.lat]);
+                          setActiveScreen('overview');
+                        }}
+                        className="px-2 py-1 bg-[#2DD4BF]/10 hover:bg-[#2DD4BF] text-[#2DD4BF] hover:text-[#060B11] border border-[#2DD4BF]/30 text-[9px] font-bold transition-colors"
+                      >
+                        VIEW ON MAP
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

@@ -14,22 +14,35 @@ function catmullRom1D(p0: number, p1: number, p2: number, p3: number, t: number)
   );
 }
 
-function buildCorridorPolygon(coords: number[][], widthDeg: number = 0.075): number[][][] {
+function buildCorridorPolygon(coords: number[][], baseWidthDeg: number = 0.08, isOpenGap: boolean = false): number[][][] {
   if (coords.length < 2) return [];
   const leftSide: number[][] = [];
   const rightSide: number[][] = [];
+  const n = coords.length;
 
-  for (let i = 0; i < coords.length; i++) {
+  for (let i = 0; i < n; i++) {
     const prev = coords[Math.max(0, i - 1)];
-    const next = coords[Math.min(coords.length - 1, i + 1)];
+    const next = coords[Math.min(n - 1, i + 1)];
     const dx = next[0] - prev[0];
     const dy = next[1] - prev[1];
     const len = Math.hypot(dx, dy) || 1;
     const nx = -dy / len;
     const ny = dx / len;
 
-    leftSide.push([coords[i][0] + nx * widthDeg, coords[i][1] + ny * widthDeg]);
-    rightSide.push([coords[i][0] - nx * widthDeg, coords[i][1] - ny * widthDeg]);
+    // Expanding covariance uncertainty profile:
+    // Pinned gap follows Brownian bridge variance: sigma(t) ~ sqrt(4 * t * (1 - t))
+    // Open gap monotonically expands
+    let dynamicWidth: number;
+    const t = n > 1 ? i / (n - 1) : 0.5;
+    if (isOpenGap) {
+      dynamicWidth = baseWidthDeg * (0.3 + 1.2 * Math.sqrt(t));
+    } else {
+      const bridgeFactor = Math.max(0, 4 * t * (1 - t));
+      dynamicWidth = baseWidthDeg * (0.25 + 0.75 * Math.sqrt(bridgeFactor));
+    }
+
+    leftSide.push([coords[i][0] + nx * dynamicWidth, coords[i][1] + ny * dynamicWidth]);
+    rightSide.push([coords[i][0] - nx * dynamicWidth, coords[i][1] - ny * dynamicWidth]);
   }
 
   return [[...leftSide, ...rightSide.reverse(), leftSide[0]]];
@@ -154,7 +167,7 @@ export function useVesselTracksLayer(
   map: maplibregl.Map | null,
   mapLoaded: boolean,
   attribution: AttributionResult | null,
-  detection: SlickDetection,
+  detection: SlickDetection | null,
   selectedCandidateId: string | null,
   selectCandidate: (vesselId: string) => void,
   isVesselsVisible: boolean,
@@ -300,6 +313,15 @@ export function useVesselTracksLayer(
         }
       }
 
+      // If precomputed reconstructed_geojson features exist (e.g. RK4 covariance ellipses), include them
+      if (isSelected && (cand as any).reconstructed_geojson?.features) {
+        for (const feat of (cand as any).reconstructed_geojson.features) {
+          if (feat.geometry?.type === 'Polygon' || feat.geometry?.type === 'MultiPolygon') {
+            envelopeFeatures.push(feat);
+          }
+        }
+      }
+
       if (isSelected) {
         cand.ais_positions.forEach((p: any, idx: number) => {
           const isGap = Boolean(p.is_reconstructed);
@@ -366,7 +388,6 @@ export function useVesselTracksLayer(
           'line-color': ['get', 'color'],
           'line-width': ['get', 'width'],
           'line-opacity': ['get', 'opacity'],
-          'line-dasharray': [4, 2],
         },
       });
     }
@@ -481,59 +502,63 @@ export function useVesselTracksLayer(
           'text-halo-width': 1.5,
         },
       });
-
-      // Vessel click
-      map.on('click', 'vessel-points', (e) => {
-        if (e.features && e.features.length > 0) {
-          const vid = e.features[0].properties?.vessel_id;
-          if (vid) {
-            if (popupRef.current) {
-              popupRef.current.remove();
-              popupRef.current = null;
-            }
-            selectCandidate(vid);
-          }
-        }
-      });
-
-      // Vessel hover
-      map.on('mousemove', 'vessel-points', (e) => {
-        if (!e.features || e.features.length === 0) return;
-        map.getCanvas().style.cursor = 'pointer';
-        const props = e.features[0].properties || {};
-        const coords = (e.features[0].geometry as any).coordinates;
-
-        if (!popupRef.current) {
-          popupRef.current = new maplibregl.Popup({
-            closeButton: false,
-            closeOnClick: false,
-            offset: 12,
-          });
-        }
-
-        const html = `
-          <div style="background:#0D1522; border:1px solid #1E2C3F; color:#E2E8F0; padding:8px 10px; font-family:monospace; font-size:11px; border-radius:3px; box-shadow:0 8px 24px rgba(0,0,0,0.7); min-width:180px;">
-            <div style="font-weight:bold; color:#38BDF8; font-size:12px; margin-bottom:4px;">${props.vessel_name || props.vessel_id}</div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#64748B;">MMSI:</span><span>${props.vessel_id}</span></div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#64748B;">TYPE:</span><span>${props.type || 'Tanker'}</span></div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#64748B;">SPEED/COG:</span><span>${props.sog || 'N/A'} / ${props.cog || 'N/A'}</span></div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#64748B;">RISK:</span><span style="color:${props.isSelected ? '#2DD4BF' : '#EF4444'}; font-weight:bold;">${props.score}</span></div>
-            <div style="display:flex; justify-content:space-between;"><span style="color:#64748B;">SRC:</span><span style="color:#94A3B8;">${props.provenance || 'real_gfw'}</span></div>
-            ${props.is_reconstructed ? '<div style="margin-top:5px; padding:3px 5px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.5); color:#FCA5A5; font-size:10px; font-weight:bold; text-align:center;">⚠ AIS GAP (DEAD-RECKONED FIX)</div>' : ''}
-          </div>
-        `;
-
-        popupRef.current.setLngLat(coords).setHTML(html).addTo(map);
-      });
-
-      map.on('mouseleave', 'vessel-points', () => {
-        map.getCanvas().style.cursor = '';
-        if (popupRef.current) {
-          popupRef.current.remove();
-          popupRef.current = null;
-        }
-      });
     }
+
+    // Vessel click
+    const handleVesselClick = (e: any) => {
+      if (e.features && e.features.length > 0) {
+        const vid = e.features[0].properties?.vessel_id;
+        if (vid) {
+          if (popupRef.current) {
+            popupRef.current.remove();
+            popupRef.current = null;
+          }
+          selectCandidate(vid);
+        }
+      }
+    };
+
+    // Vessel hover
+    const handleVesselMouseMove = (e: any) => {
+      if (!e.features || e.features.length === 0) return;
+      map.getCanvas().style.cursor = 'pointer';
+      const props = e.features[0].properties || {};
+      const coords = (e.features[0].geometry as any).coordinates;
+
+      if (!popupRef.current) {
+        popupRef.current = new maplibregl.Popup({
+          closeButton: false,
+          closeOnClick: false,
+          offset: 12,
+        });
+      }
+
+      const html = `
+        <div style="background:#0D1522; border:1px solid #1E2C3F; color:#E2E8F0; padding:8px 10px; font-family:monospace; font-size:11px; border-radius:3px; box-shadow:0 8px 24px rgba(0,0,0,0.7); min-width:180px;">
+          <div style="font-weight:bold; color:#38BDF8; font-size:12px; margin-bottom:4px;">${props.vessel_name || props.vessel_id}</div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#64748B;">MMSI:</span><span>${props.vessel_id}</span></div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#64748B;">TYPE:</span><span>${props.type || 'Tanker'}</span></div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#64748B;">SPEED/COG:</span><span>${props.sog || 'N/A'} / ${props.cog || 'N/A'}</span></div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span style="color:#64748B;">RISK:</span><span style="color:${props.isSelected ? '#2DD4BF' : '#EF4444'}; font-weight:bold;">${props.score}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span style="color:#64748B;">SRC:</span><span style="color:#94A3B8;">${props.provenance || 'real_gfw'}</span></div>
+          ${props.is_reconstructed ? '<div style="margin-top:5px; padding:3px 5px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.5); color:#FCA5A5; font-size:10px; font-weight:bold; text-align:center;">⚠ AIS GAP (DEAD-RECKONED FIX)</div>' : ''}
+        </div>
+      `;
+
+      popupRef.current.setLngLat(coords).setHTML(html).addTo(map);
+    };
+
+    const handleVesselMouseLeave = () => {
+      map.getCanvas().style.cursor = '';
+      if (popupRef.current) {
+        popupRef.current.remove();
+        popupRef.current = null;
+      }
+    };
+
+    map.on('click', 'vessel-points', handleVesselClick);
+    map.on('mousemove', 'vessel-points', handleVesselMouseMove);
+    map.on('mouseleave', 'vessel-points', handleVesselMouseLeave);
 
     if (!map.getSource(headingSourceId)) {
       map.addSource(headingSourceId, {
@@ -560,6 +585,16 @@ export function useVesselTracksLayer(
         map.setLayoutProperty(layerId, 'visibility', isVesselsVisible ? 'visible' : 'none');
       }
     });
+
+    return () => {
+      map.off('click', 'vessel-points', handleVesselClick);
+      map.off('mousemove', 'vessel-points', handleVesselMouseMove);
+      map.off('mouseleave', 'vessel-points', handleVesselMouseLeave);
+      if (popupRef.current) {
+        popupRef.current.remove();
+        popupRef.current = null;
+      }
+    };
   }, [map, mapLoaded, attribution, selectCandidate, isVesselsVisible]);
 
   // Memoize candidates sorting once per candidate selection change
@@ -578,13 +613,19 @@ export function useVesselTracksLayer(
 
   // 3. Animate Candidate Vessels along 4D tracks with Scrubber
   useEffect(() => {
-    if (!map || !mapLoaded || !sortedCandidates.length || !isVesselsVisible) return;
+    if (!map || !mapLoaded) return;
 
     const vesselSource = map.getSource('vessels-source') as maplibregl.GeoJSONSource | undefined;
     const headingSource = map.getSource('vessel-heading-source') as maplibregl.GeoJSONSource | undefined;
+
+    if (!sortedCandidates.length || !isVesselsVisible) {
+      if (vesselSource) vesselSource.setData({ type: 'FeatureCollection', features: [] });
+      if (headingSource) headingSource.setData({ type: 'FeatureCollection', features: [] });
+      return;
+    }
     if (!vesselSource || !headingSource) return;
 
-    const detTimeMs = new Date(detection.detected_at).getTime();
+    const detTimeMs = detection?.detected_at ? new Date(detection.detected_at).getTime() : Date.now();
     const currentScrubberTimeMs = detTimeMs + playbackTimeHours * 3600 * 1000;
 
     const updatedVesselFeatures: any[] = [];
@@ -668,5 +709,5 @@ export function useVesselTracksLayer(
       type: 'FeatureCollection',
       features: updatedHeadingFeatures,
     });
-  }, [map, mapLoaded, sortedCandidates, playbackTimeHours, isVesselsVisible, detection.detected_at]);
+  }, [map, mapLoaded, sortedCandidates, playbackTimeHours, isVesselsVisible, detection?.detected_at]);
 }

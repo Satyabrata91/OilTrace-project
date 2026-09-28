@@ -12,6 +12,7 @@ import {
   PhysicsAtPoint,
   SlickDetection,
   SystemHealth,
+  LiveFleetVessel,
 } from '../types';
 
 const API_BASE = ''; // Leverages Vite development proxy or relative route
@@ -81,9 +82,12 @@ export async function fetchPhysicsAtPoint(
   lat: number,
   timeIso?: string
 ): Promise<PhysicsAtPoint> {
+  // Normalize longitude to [-180, 180] and clamp latitude to [-90, 90]
+  const normLon = ((((lon + 180) % 360) + 360) % 360) - 180;
+  const clampLat = Math.max(-90, Math.min(90, lat));
   const params = new URLSearchParams({
-    lon: lon.toFixed(4),
-    lat: lat.toFixed(4),
+    lon: normLon.toFixed(4),
+    lat: clampLat.toFixed(4),
   });
   if (timeIso) {
     params.set('time', timeIso);
@@ -101,11 +105,27 @@ export async function fetchPhysicsAtPoint(
 /**
  * Executes live two-stage SAR detection on a local scene file.
  */
-export async function runDetectionPredict(imagePath: string): Promise<any> {
+export async function runDetectionPredict(
+  imagePath: string,
+  options?: {
+    centerLonLat?: [number, number];
+    geoBounds?: [number, number, number, number];
+    spillId?: string;
+    detectedAt?: string;
+    windSpeedMs?: number;
+  }
+): Promise<any> {
+  const payload: Record<string, any> = { image_path: imagePath };
+  if (options?.centerLonLat) payload.center_lonlat = options.centerLonLat;
+  if (options?.geoBounds) payload.geo_bounds = options.geoBounds;
+  if (options?.spillId) payload.spill_id = options.spillId;
+  if (options?.detectedAt) payload.detected_at = options.detectedAt;
+  if (options?.windSpeedMs !== undefined) payload.wind_speed_ms = options.windSpeedMs;
+
   const res = await fetch(`${API_BASE}/detection/predict`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ image_path: imagePath }),
+    body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
@@ -319,4 +339,56 @@ export async function fetchAnalystLedger(): Promise<any[]> {
     return [];
   }
 }
+
+/**
+ * Fetches 48h physical Mackay weathering kinetics time series.
+ */
+export async function fetchWeatheringSeries(params?: {
+  oil_type?: string;
+  total_hours?: number;
+  wind_speed_ms?: number;
+  sst_c?: number;
+  initial_volume_m3?: number;
+  initial_area_km2?: number;
+}): Promise<any> {
+  const query = new URLSearchParams();
+  if (params?.oil_type) query.set('oil_type', params.oil_type);
+  if (params?.total_hours) query.set('total_hours', params.total_hours.toString());
+  if (params?.wind_speed_ms) query.set('wind_speed_ms', params.wind_speed_ms.toString());
+  if (params?.sst_c) query.set('sst_c', params.sst_c.toString());
+  if (params?.initial_volume_m3) query.set('initial_volume_m3', params.initial_volume_m3.toString());
+  if (params?.initial_area_km2) query.set('initial_area_km2', params.initial_area_km2.toString());
+
+  const res = await fetch(`${API_BASE}/api/drift/weathering_series?${query.toString()}`);
+  if (!res.ok) {
+    throw new Error(`Weathering series query failed: ${await res.text()}`);
+  }
+  return await res.json();
+}
+
+/**
+ * Fetches real vessels currently in the surveillance sector from live_ais.db.
+ */
+export async function fetchLiveFleet(bbox?: [number, number, number, number], limit: number = 300): Promise<LiveFleetVessel[]> {
+  try {
+    const query = new URLSearchParams();
+    if (bbox && bbox.length === 4) {
+      query.set('min_lon', bbox[0].toString());
+      query.set('min_lat', bbox[1].toString());
+      query.set('max_lon', bbox[2].toString());
+      query.set('max_lat', bbox[3].toString());
+    }
+    query.set('limit', limit.toString());
+    const res = await fetch(`${API_BASE}/api/surveillance/live-fleet?${query.toString()}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data.vessels) ? data.vessels : [];
+  } catch (err) {
+    console.warn('[oiltraceApi] fetchLiveFleet error:', err);
+    return [];
+  }
+}
+
+
+
 

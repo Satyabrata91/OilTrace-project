@@ -1,29 +1,8 @@
 """
-drift/pipeline.py — SIH26143 Drift subsystem
+drift/pipeline.py — Hydrodynamic Hindcasting & Ensemble Pipeline Orchestrator
 
-Combines fetch_forcing.py + backward_ensemble.py into ONE importable function,
-so Integration's /pipeline/run doesn't have to shell out to two CLI scripts
-later. This is pure wiring — no new physics/logic beyond what's already in
-those two (already-tested-against-real-data) modules.
-
-Usage from Integration (once wired):
-
-    from drift.pipeline import run_drift_backward
-
-    result = run_drift_backward(
-        spill_id="TEST-001",
-        lon=65.0, lat=18.5,
-        detected_at="2026-08-25T06:00:00",
-    )
-    # result is the exact dict written to origin_ensemble.json — Integration
-    # can validate it against schemas.md and pass it straight to Attribution,
-    # no file round-trip required (though `out_dir` still caches the
-    # NetCDFs + JSON to disk, same as the CLI scripts did).
-
-Still CLI-runnable directly for testing:
-
-    python drift/pipeline.py --spill-id TEST-001 --lon 65.0 --lat 18.5 \
-        --detected-at 2026-08-25T06:00:00
+Couples ECMWF ERA5 wind forcing and Copernicus GLORYS12V1 ocean currents with Runge-Kutta 4th order
+backward trajectory advection to generate spatiotemporal origin probability density distributions.
 """
 import argparse
 import json
@@ -34,8 +13,12 @@ try:
     from .fetch_forcing import fetch_currents, fetch_winds
     from .backward_ensemble import run_ensemble, kde_probability_cone, age_estimate_heuristic
 except ImportError:
-    from fetch_forcing import fetch_currents, fetch_winds
-    from backward_ensemble import run_ensemble, kde_probability_cone, age_estimate_heuristic
+    try:
+        from drift.fetch_forcing import fetch_currents, fetch_winds
+        from drift.backward_ensemble import run_ensemble, kde_probability_cone, age_estimate_heuristic
+    except ImportError:
+        from fetch_forcing import fetch_currents, fetch_winds
+        from backward_ensemble import run_ensemble, kde_probability_cone, age_estimate_heuristic
 import numpy as np
 from datetime import timedelta
 
@@ -45,7 +28,9 @@ def run_drift_backward(spill_id, lon, lat, detected_at,
                         n_members=25, out_dir="data/cache/forcing",
                         write_files=True, out_path="origin_ensemble.json",
                         trajectory_out_path=None,
-                        area_km2=None, elongation_ratio=None):
+                        area_km2=None, elongation_ratio=None,
+                        principal_axis_deg=None,
+                        thickness_class="thick"):
     """One-call real backward-drift run: fetch real forcing -> run ensemble
     -> KDE cone -> schema-conformant dict. Reuses cached NetCDFs on repeat
     calls with the same date range (fetch_currents/fetch_winds already
@@ -101,6 +86,9 @@ def run_drift_backward(spill_id, lon, lat, detected_at,
         lons, lats, times, trajectories, diagnostics = fast_rk4_backward_ensemble(
             lon, lat, detection_time, currents_path, winds_path,
             n_members=n_members, backward_hours=backward_hours,
+            principal_axis_deg=principal_axis_deg,
+            elongation_ratio=elongation_ratio,
+            slick_area_km2=area_km2,
         )
     else:
         lons, lats, times, trajectories, diagnostics = run_ensemble(
@@ -135,10 +123,40 @@ def run_drift_backward(spill_id, lon, lat, detected_at,
                 for f in cone
             ],
         },
-        "age_estimate_hours": age_estimate_heuristic(area_km2, elongation_ratio),
+        "age_estimate_hours": age_estimate_heuristic(area_km2, elongation_ratio, thickness_class=thickness_class),
         "ensemble_members": ensemble_members,
         "forward_hypotheses": [],
     }
+
+    # Simulate three-phase oil weathering kinetics over the estimated drift duration
+    try:
+        from .weathering import simulate_weathering
+    except ImportError:
+        try:
+            from drift.weathering import simulate_weathering
+        except ImportError:
+            simulate_weathering = None
+
+    if simulate_weathering:
+        try:
+            age_val = output["age_estimate_hours"]
+            if isinstance(age_val, dict):
+                age_h = float(age_val.get("value", 20.0))
+            elif isinstance(age_val, (int, float)):
+                age_h = float(age_val)
+            else:
+                age_h = 20.0
+
+            w_res = simulate_weathering(
+                oil_type="medium_crude",
+                age_hours=age_h,
+                wind_speed_ms=7.0,
+                sst_c=28.0,
+            )
+            output["weathering_state"] = w_res.to_dict()
+        except Exception:
+            pass
+
     output["_diagnostics"] = diagnostics  # NOT part of schemas.md -- internal health info, strip before external validation if needed
 
     if write_files:

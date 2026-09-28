@@ -1,5 +1,5 @@
 """
-backend/app/db.py — Centralized SQLite Concurrency & WAL Management (SIH26143)
+backend/app/db.py — Centralized SQLite Concurrency & WAL Management
 
 Enforces WAL mode, busy timeouts, and connection isolation to eliminate
 sqlite3.OperationalError: database is locked across async FastAPI workers,

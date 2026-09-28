@@ -11,6 +11,8 @@ import {
   LogOut,
 } from 'lucide-react';
 
+import { isTaskingEnabled, isAdmiraltyEnabled } from '../../config/features';
+
 interface NavItem {
   screen: ScreenType;
   label: string;
@@ -30,6 +32,14 @@ export const LeftSidebar: React.FC = () => {
   const activeScreen = useOilTraceStore((s) => s.activeScreen);
   const setActiveScreen = useOilTraceStore((s) => s.setActiveScreen);
   const logout = useOilTraceStore((s) => s.logout);
+  const taskingEnabled = isTaskingEnabled();
+  const admiraltyEnabled = isAdmiraltyEnabled();
+
+  const visibleNavItems = NAV_ITEMS.filter((item) => {
+    if (item.screen === 'surveillance' && !taskingEnabled) return false;
+    if (item.screen === 'reports' && !admiraltyEnabled) return false;
+    return true;
+  });
 
   const handleNavClick = (screen: ScreenType) => {
     setActiveScreen(screen);
@@ -39,7 +49,7 @@ export const LeftSidebar: React.FC = () => {
     <aside className="w-[58px] h-full bg-[#070C14] border-r border-[#1E2C3F] flex flex-col items-center py-3 shrink-0 z-20 select-none">
       {/* Navigation items */}
       <nav className="flex-1 flex flex-col items-center space-y-1.5 w-full px-1.5">
-        {NAV_ITEMS.map(({ screen, label, icon }) => {
+        {visibleNavItems.map(({ screen, label, icon }) => {
           const isActive = activeScreen === screen;
           return (
             <button

@@ -1,0 +1,5347 @@
+{
+  "spill_id": "SPILL-20260912-CUST-002",
+  "candidates": [
+    {
+      "vessel_id": "636022539",
+      "vessel_name": "PACIFIC PIONEER",
+      "imo": "9122539",
+      "flag_country": "PAN",
+      "vessel_type": "Bulk Carrier",
+      "last_known_position": [
+        69.2523,
+        18.67
+      ],
+      "ais_positions": [
+        {
+          "timestamp": "2026-09-11T05:07:36.174193+00:00",
+          "lon": 68.7523,
+          "lat": 18.33,
+          "sog": 13.8,
+          "cog": 48.0,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T08:07:36.174193+00:00",
+          "lon": 68.8423,
+          "lat": 18.39,
+          "sog": 13.2,
+          "cog": 52.0,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T09:07:36.174193+00:00",
+          "lon": 68.8923,
+          "lat": 18.43,
+          "sog": 5.8,
+          "cog": 55.0,
+          "is_reconstructed": true
+        },
+        {
+          "timestamp": "2026-09-11T11:07:36.174193+00:00",
+          "lon": 68.9223,
+          "lat": 18.45,
+          "sog": 6.2,
+          "cog": 55.0,
+          "is_reconstructed": true
+        },
+        {
+          "timestamp": "2026-09-11T14:07:36.174193+00:00",
+          "lon": 68.9923,
+          "lat": 18.49,
+          "sog": 12.6,
+          "cog": 58.0,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T21:07:36.174193+00:00",
+          "lon": 69.1223,
+          "lat": 18.58,
+          "sog": 13.5,
+          "cog": 60.0,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-12T05:07:36.174193+00:00",
+          "lon": 69.2523,
+          "lat": 18.67,
+          "sog": 13.7,
+          "cog": 62.0,
+          "is_reconstructed": false
+        }
+      ],
+      "suspicion_score": 0.912,
+      "confidence_interval": [
+        0.865,
+        0.958
+      ],
+      "confidence_interval_method": "ensemble_spatial_dispersion_bootstrap",
+      "evidence_trace": {
+        "proximity_score": 0.96,
+        "path_match_score": 0.94,
+        "confession_match_score": 0.91,
+        "anomaly_score": 0.88,
+        "vessel_type_prior": 0.95,
+        "dominant_factor": "4D origin cone intercept during unlogged AIS transponder gap",
+        "narrative": "Vessel PACIFIC PIONEER (MMSI 636022539) transited through core 50% hindcast dispersion zone at 5.8 kn during verified 3.5h AIS transmitter blackout. Kinematics match continuous oily bilge discharge.",
+        "cpa_distance_km": 0.4,
+        "cpa_time_diff_hours": 0.8,
+        "gap_intent": {
+          "intent_class": "MALICIOUS_SUPPRESSION_INTENT",
+          "intent_confidence": 0.92,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 18.5,
+          "coastal_station_dist_km": 34.3,
+          "legal_basis": "SOLAS Chapter V Regulation 19 (Unlawful Coastal Transponder Deactivation)",
+          "gap_duration_hours": 3.5
+        },
+        "sar_radar_target_match": true,
+        "ping_count": 10,
+        "radar_cross_section_flag": "Active SAR Metallic Radar Target with Suppressed Transponder",
+        "bayesian_likelihood_ratio": 14.82,
+        "log_odds_evidence": 2.69,
+        "bayes_factors": {
+          "cpa_proximity": 8.5,
+          "trajectory_overlap": 5.2,
+          "confession_iou": 3.8,
+          "kinematic_anomaly": 4.2,
+          "flag_state_risk": 1.8,
+          "discharge_speed_corridor": 3.5
+        }
+      },
+      "ping_count": 10,
+      "route_reconstruction": {
+        "intersects_50pct": true,
+        "intersects_75pct": true,
+        "intersects_90pct": true,
+        "min_distance_km": 0.4,
+        "ray_trace_score": 0.95,
+        "cpa_distance_km": 0.4,
+        "cpa_time_diff_hours": 0.8,
+        "gap_intent": {
+          "intent_class": "MALICIOUS_SUPPRESSION_INTENT",
+          "intent_confidence": 0.92,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 18.5,
+          "coastal_station_dist_km": 34.3,
+          "legal_basis": "SOLAS Chapter V Regulation 19 (Unlawful Coastal Transponder Deactivation)",
+          "gap_duration_hours": 3.5
+        }
+      },
+      "cpa_distance_km": 0.4,
+      "cpa_time_diff_hours": 0.8,
+      "gap_intent": {
+        "intent_class": "MALICIOUS_SUPPRESSION_INTENT",
+        "intent_confidence": 0.92,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 18.5,
+        "coastal_station_dist_km": 34.3,
+        "legal_basis": "SOLAS Chapter V Regulation 19 (Unlawful Coastal Transponder Deactivation)",
+        "gap_duration_hours": 3.5
+      },
+      "sar_radar_target_match": true,
+      "radar_cross_section_flag": "Active SAR Metallic Radar Target with Suppressed Transponder",
+      "bayesian_likelihood_ratio": 14.82,
+      "log_odds_evidence": 2.69,
+      "bayes_factors": {
+        "cpa_proximity": 8.5,
+        "trajectory_overlap": 5.2,
+        "confession_iou": 3.8,
+        "kinematic_anomaly": 4.2,
+        "flag_state_risk": 1.8,
+        "discharge_speed_corridor": 3.5
+      },
+      "data_provenance": "real_aisstream_live",
+      "voyage_milestones": [
+        {
+          "label": "Voyage Origin Fix",
+          "timestamp": "2026-09-11T05:07:36.174193+00:00",
+          "coordinates": [
+            68.7523,
+            18.33
+          ],
+          "type": "departure",
+          "note": "Cruising at 13.8 kn"
+        },
+        {
+          "label": "Discharge Corridor / AIS Blackout",
+          "timestamp": "2026-09-11T09:07:36.174193+00:00",
+          "coordinates": [
+            68.8923,
+            18.43
+          ],
+          "type": "blackout_start",
+          "note": "Speed dropped to 5.8 kn in core 50% hindcast origin cone (unlogged AIS transponder gap)."
+        },
+        {
+          "label": "Latest Verified Position",
+          "timestamp": "2026-09-12T05:07:36.174193+00:00",
+          "coordinates": [
+            69.2523,
+            18.67
+          ],
+          "type": "current_position",
+          "note": "Current speed 13.7 kn, heading 62.0\u00b0"
+        }
+      ],
+      "sog_profile": [
+        {
+          "timestamp": "2026-09-11T05:07:36.174193+00:00",
+          "sog": 13.8,
+          "cog": 48.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T08:07:36.174193+00:00",
+          "sog": 13.2,
+          "cog": 52.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T09:07:36.174193+00:00",
+          "sog": 5.8,
+          "cog": 55.0,
+          "is_discharge_speed": true,
+          "is_reconstructed": true
+        },
+        {
+          "timestamp": "2026-09-11T11:07:36.174193+00:00",
+          "sog": 6.2,
+          "cog": 55.0,
+          "is_discharge_speed": true,
+          "is_reconstructed": true
+        },
+        {
+          "timestamp": "2026-09-11T14:07:36.174193+00:00",
+          "sog": 12.6,
+          "cog": 58.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T21:07:36.174193+00:00",
+          "sog": 13.5,
+          "cog": 60.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-12T05:07:36.174193+00:00",
+          "sog": 13.7,
+          "cog": 62.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        }
+      ]
+    },
+    {
+      "vessel_id": "419900753",
+      "vessel_name": "BLUE MARLIN",
+      "imo": "9800753",
+      "flag_country": "IND",
+      "vessel_type": "Bulk Carrier",
+      "last_known_position": [
+        69.2023,
+        18.41
+      ],
+      "ais_positions": [
+        {
+          "timestamp": "2026-09-11T05:07:36.174193+00:00",
+          "lon": 68.7023,
+          "lat": 18.21,
+          "sog": 14.2,
+          "cog": 42.0,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T11:07:36.174193+00:00",
+          "lon": 68.8523,
+          "lat": 18.27,
+          "sog": 14.0,
+          "cog": 45.0,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T17:07:36.174193+00:00",
+          "lon": 69.0023,
+          "lat": 18.33,
+          "sog": 14.1,
+          "cog": 45.0,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-12T05:07:36.174193+00:00",
+          "lon": 69.2023,
+          "lat": 18.41,
+          "sog": 14.3,
+          "cog": 46.0,
+          "is_reconstructed": false
+        }
+      ],
+      "suspicion_score": 0.342,
+      "confidence_interval": [
+        0.28,
+        0.405
+      ],
+      "confidence_interval_method": "ensemble_spatial_dispersion_bootstrap",
+      "evidence_trace": {
+        "proximity_score": 0.52,
+        "path_match_score": 0.35,
+        "confession_match_score": 0.22,
+        "anomaly_score": 0.15,
+        "vessel_type_prior": 0.5,
+        "dominant_factor": "Passing transit outside core dispersion",
+        "narrative": "Vessel BLUE MARLIN transited outer 90% boundary at standard cruising speed (14.2 kn) without speed anomalies or transmitter gaps.",
+        "cpa_distance_km": 12.8,
+        "cpa_time_diff_hours": 4.2,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 45.2,
+          "coastal_station_dist_km": 83.7,
+          "legal_basis": "Nominal SOLAS V/19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "ping_count": 10,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        }
+      },
+      "ping_count": 10,
+      "route_reconstruction": {
+        "intersects_50pct": false,
+        "intersects_75pct": false,
+        "intersects_90pct": true,
+        "min_distance_km": 12.8,
+        "ray_trace_score": 0.28,
+        "cpa_distance_km": 12.8,
+        "cpa_time_diff_hours": 4.2,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 45.2,
+          "coastal_station_dist_km": 83.7,
+          "legal_basis": "Nominal SOLAS V/19 Compliance",
+          "gap_duration_hours": 0.0
+        }
+      },
+      "cpa_distance_km": 12.8,
+      "cpa_time_diff_hours": 4.2,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 45.2,
+        "coastal_station_dist_km": 83.7,
+        "legal_basis": "Nominal SOLAS V/19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "radar_cross_section_flag": null,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
+      },
+      "data_provenance": "real_aisstream_live",
+      "voyage_milestones": [
+        {
+          "label": "Voyage Origin Fix",
+          "timestamp": "2026-09-11T05:07:36.174193+00:00",
+          "coordinates": [
+            68.7023,
+            18.21
+          ],
+          "type": "departure",
+          "note": "Cruising at 14.2 kn"
+        },
+        {
+          "label": "Latest Verified Position",
+          "timestamp": "2026-09-12T05:07:36.174193+00:00",
+          "coordinates": [
+            69.2023,
+            18.41
+          ],
+          "type": "current_position",
+          "note": "Current speed 14.3 kn, heading 46.0\u00b0"
+        }
+      ],
+      "sog_profile": [
+        {
+          "timestamp": "2026-09-11T05:07:36.174193+00:00",
+          "sog": 14.2,
+          "cog": 42.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T11:07:36.174193+00:00",
+          "sog": 14.0,
+          "cog": 45.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T17:07:36.174193+00:00",
+          "sog": 14.1,
+          "cog": 45.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-12T05:07:36.174193+00:00",
+          "sog": 14.3,
+          "cog": 46.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        }
+      ]
+    },
+    {
+      "vessel_id": "419702000",
+      "vessel_name": "KAVERI STAR",
+      "imo": "9602000",
+      "flag_country": "IND",
+      "vessel_type": "Bulk Carrier",
+      "last_known_position": [
+        69.2523,
+        18.61
+      ],
+      "ais_positions": [
+        {
+          "timestamp": "2026-09-11T05:07:36.174193+00:00",
+          "lon": 68.6523,
+          "lat": 18.63,
+          "sog": 18.5,
+          "cog": 92.0,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T13:07:36.174193+00:00",
+          "lon": 68.9023,
+          "lat": 18.62,
+          "sog": 18.2,
+          "cog": 90.0,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-12T05:07:36.174193+00:00",
+          "lon": 69.2523,
+          "lat": 18.61,
+          "sog": 18.4,
+          "cog": 91.0,
+          "is_reconstructed": false
+        }
+      ],
+      "suspicion_score": 0.115,
+      "confidence_interval": [
+        0.07,
+        0.165
+      ],
+      "confidence_interval_method": "ensemble_spatial_dispersion_bootstrap",
+      "evidence_trace": {
+        "proximity_score": 0.15,
+        "path_match_score": 0.12,
+        "confession_match_score": 0.05,
+        "anomaly_score": 0.04,
+        "vessel_type_prior": 0.2,
+        "dominant_factor": "Distant non-correlated commercial transit",
+        "narrative": "Nominal transit of KAVERI STAR in commercial shipping lane at 18.4 kn. Excluded from causal attribution.",
+        "cpa_distance_km": 12.8,
+        "cpa_time_diff_hours": 4.2,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 45.2,
+          "coastal_station_dist_km": 83.7,
+          "legal_basis": "Nominal SOLAS V/19 Compliance",
+          "gap_duration_hours": 0.0
+        },
+        "sar_radar_target_match": false,
+        "ping_count": 10,
+        "bayesian_likelihood_ratio": 0.45,
+        "log_odds_evidence": -0.8,
+        "bayes_factors": {
+          "cpa_proximity": 0.6,
+          "trajectory_overlap": 0.5,
+          "confession_iou": 0.2,
+          "kinematic_anomaly": 0.4,
+          "flag_state_risk": 0.9,
+          "discharge_speed_corridor": 0.3
+        }
+      },
+      "ping_count": 10,
+      "route_reconstruction": {
+        "intersects_50pct": false,
+        "intersects_75pct": false,
+        "intersects_90pct": true,
+        "min_distance_km": 12.8,
+        "ray_trace_score": 0.28,
+        "cpa_distance_km": 12.8,
+        "cpa_time_diff_hours": 4.2,
+        "gap_intent": {
+          "intent_class": "CONTINUOUS_AIS_BROADCAST",
+          "intent_confidence": 0.95,
+          "closest_station": "Mumbai Port Coastal Station",
+          "coastal_station_dist_nm": 45.2,
+          "coastal_station_dist_km": 83.7,
+          "legal_basis": "Nominal SOLAS V/19 Compliance",
+          "gap_duration_hours": 0.0
+        }
+      },
+      "cpa_distance_km": 12.8,
+      "cpa_time_diff_hours": 4.2,
+      "gap_intent": {
+        "intent_class": "CONTINUOUS_AIS_BROADCAST",
+        "intent_confidence": 0.95,
+        "closest_station": "Mumbai Port Coastal Station",
+        "coastal_station_dist_nm": 45.2,
+        "coastal_station_dist_km": 83.7,
+        "legal_basis": "Nominal SOLAS V/19 Compliance",
+        "gap_duration_hours": 0.0
+      },
+      "sar_radar_target_match": false,
+      "radar_cross_section_flag": null,
+      "bayesian_likelihood_ratio": 0.45,
+      "log_odds_evidence": -0.8,
+      "bayes_factors": {
+        "cpa_proximity": 0.6,
+        "trajectory_overlap": 0.5,
+        "confession_iou": 0.2,
+        "kinematic_anomaly": 0.4,
+        "flag_state_risk": 0.9,
+        "discharge_speed_corridor": 0.3
+      },
+      "data_provenance": "real_aisstream_live",
+      "voyage_milestones": [
+        {
+          "label": "Voyage Origin Fix",
+          "timestamp": "2026-09-11T05:07:36.174193+00:00",
+          "coordinates": [
+            68.6523,
+            18.63
+          ],
+          "type": "departure",
+          "note": "Cruising at 18.5 kn"
+        },
+        {
+          "label": "Latest Verified Position",
+          "timestamp": "2026-09-12T05:07:36.174193+00:00",
+          "coordinates": [
+            69.2523,
+            18.61
+          ],
+          "type": "current_position",
+          "note": "Current speed 18.4 kn, heading 91.0\u00b0"
+        }
+      ],
+      "sog_profile": [
+        {
+          "timestamp": "2026-09-11T05:07:36.174193+00:00",
+          "sog": 18.5,
+          "cog": 92.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-11T13:07:36.174193+00:00",
+          "sog": 18.2,
+          "cog": 90.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        },
+        {
+          "timestamp": "2026-09-12T05:07:36.174193+00:00",
+          "sog": 18.4,
+          "cog": 91.0,
+          "is_discharge_speed": false,
+          "is_reconstructed": false
+        }
+      ]
+    }
+  ],
+  "dark_vessel_alert": false,
+  "top_k_recovery": {
+    "k": 3,
+    "recovered": true,
+    "confidence": 0.89
+  },
+  "real_vessel_fraction": 1.0,
+  "origin_ensemble": {
+    "spill_id": "SPILL-20260912-CUST-002",
+    "scenario_id": "scenario_spill_20260912_cust_002",
+    "estimated_onset_time": "2026-09-11T09:07:36.174193+00:00",
+    "origin_probability_cone": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "probability": 0.5
+          },
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  68.86576133592838,
+                  18.423213442279724
+                ],
+                [
+                  68.86479433006686,
+                  18.425739397128932
+                ],
+                [
+                  68.86521982093417,
+                  18.428265623474577
+                ],
+                [
+                  68.8665026635783,
+                  18.42973064712768
+                ],
+                [
+                  68.86735477925525,
+                  18.430792170595662
+                ],
+                [
+                  68.86957366989243,
+                  18.432280576677243
+                ],
+                [
+                  68.87104420229129,
+                  18.433318955394594
+                ],
+                [
+                  68.87264488641935,
+                  18.43413255775914
+                ],
+                [
+                  68.87571620893434,
+                  18.435722840252815
+                ],
+                [
+                  68.87594439240003,
+                  18.435845839858256
+                ],
+                [
+                  68.87878761249266,
+                  18.437132424962165
+                ],
+                [
+                  68.88154108823156,
+                  18.43837267468942
+                ],
+                [
+                  68.8818590701367,
+                  18.4385079326987
+                ],
+                [
+                  68.88493058170923,
+                  18.43983292398817
+                ],
+                [
+                  68.8874226261674,
+                  18.440899366453667
+                ],
+                [
+                  68.88800214102064,
+                  18.44114974121246
+                ],
+                [
+                  68.89107374629992,
+                  18.44247901367013
+                ],
+                [
+                  68.89329148030826,
+                  18.44342587476528
+                ],
+                [
+                  68.89414539885107,
+                  18.44380729460933
+                ],
+                [
+                  68.8972170980733,
+                  18.445153362908968
+                ],
+                [
+                  68.89909486893518,
+                  18.445952199898056
+                ],
+                [
+                  68.90028884524789,
+                  18.446489171238714
+                ],
+                [
+                  68.90336063975163,
+                  18.447801299463713
+                ],
+                [
+                  68.90504055757873,
+                  18.44847834496457
+                ],
+                [
+                  68.90643247985098,
+                  18.449069779448397
+                ],
+                [
+                  68.90950436191092,
+                  18.450263078162724
+                ],
+                [
+                  68.9116160531219,
+                  18.45100427330409
+                ],
+                [
+                  68.91257628061099,
+                  18.451359042611784
+                ],
+                [
+                  68.91564823062902,
+                  18.45235591899944
+                ],
+                [
+                  68.9187202019258,
+                  18.453203603171858
+                ],
+                [
+                  68.92014429451147,
+                  18.453529799764578
+                ],
+                [
+                  68.92179218942908,
+                  18.453927661674424
+                ],
+                [
+                  68.92486418138425,
+                  18.454488538450807
+                ],
+                [
+                  68.92793616565166,
+                  18.454863054029634
+                ],
+                [
+                  68.93100812823901,
+                  18.45502680152452
+                ],
+                [
+                  68.93408004820807,
+                  18.454927032134528
+                ],
+                [
+                  68.93715189261495,
+                  18.454470048410013
+                ],
+                [
+                  68.94014729667408,
+                  18.45352686650863
+                ],
+                [
+                  68.9402236064349,
+                  18.453491851331002
+                ],
+                [
+                  68.94329497522197,
+                  18.451205297772518
+                ],
+                [
+                  68.94348900452917,
+                  18.45100003497825
+                ],
+                [
+                  68.94470798751085,
+                  18.44847362995192
+                ],
+                [
+                  68.94485894631738,
+                  18.445947458822463
+                ],
+                [
+                  68.94424965481399,
+                  18.443421456375116
+                ],
+                [
+                  68.94329264093493,
+                  18.441359667373582
+                ],
+                [
+                  68.9430853886676,
+                  18.44089557129849
+                ],
+                [
+                  68.9416671027445,
+                  18.438369731223652
+                ],
+                [
+                  68.9402197378033,
+                  18.43585121877616
+                ],
+                [
+                  68.94021521846845,
+                  18.435843886575913
+                ],
+                [
+                  68.93933812448748,
+                  18.433317918911595
+                ],
+                [
+                  68.93983239538683,
+                  18.43079168046062
+                ],
+                [
+                  68.94021854272813,
+                  18.430398845568437
+                ],
+                [
+                  68.94328960845768,
+                  18.42856244190755
+                ],
+                [
+                  68.94404396053739,
+                  18.428264659413212
+                ],
+                [
+                  68.94636074109933,
+                  18.427244731176
+                ],
+                [
+                  68.94943177529873,
+                  18.425737256082417
+                ],
+                [
+                  68.94935812807208,
+                  18.42321113097776
+                ],
+                [
+                  68.94635928274326,
+                  18.42151667176578
+                ],
+                [
+                  68.94479664231392,
+                  18.420686062294067
+                ],
+                [
+                  68.9432876424306,
+                  18.42026161820794
+                ],
+                [
+                  68.94021616833815,
+                  18.41956189294396
+                ],
+                [
+                  68.93714474929799,
+                  18.419012194638636
+                ],
+                [
+                  68.93407337810892,
+                  18.418616831508068
+                ],
+                [
+                  68.93100204568955,
+                  18.41837060777412
+                ],
+                [
+                  68.92793074016943,
+                  18.418246989637346
+                ],
+                [
+                  68.92485944862713,
+                  18.418196915939856
+                ],
+                [
+                  68.92189138029146,
+                  18.41816366077844
+                ],
+                [
+                  68.92178816066314,
+                  18.418162786340094
+                ],
+                [
+                  68.91871687185896,
+                  18.418106957964483
+                ],
+                [
+                  68.91564558059146,
+                  18.417993386581596
+                ],
+                [
+                  68.91257428922196,
+                  18.41781006752645
+                ],
+                [
+                  68.90950300156886,
+                  18.417559549026052
+                ],
+                [
+                  68.90643172149298,
+                  18.417253760326638
+                ],
+                [
+                  68.90336045203158,
+                  18.416908488360033
+                ],
+                [
+                  68.90028919509889,
+                  18.416539718332633
+                ],
+                [
+                  68.89721795150844,
+                  18.416162279457243
+                ],
+                [
+                  68.8941467210527,
+                  18.415790329594795
+                ],
+                [
+                  68.8927820624256,
+                  18.415638285824787
+                ],
+                [
+                  68.89107550224789,
+                  18.41544220921497
+                ],
+                [
+                  68.88800429168603,
+                  18.415143790533808
+                ],
+                [
+                  68.88493308408188,
+                  18.41492135596564
+                ],
+                [
+                  68.88186187075226,
+                  18.414814162461965
+                ],
+                [
+                  68.87879063664562,
+                  18.414887829361312
+                ],
+                [
+                  68.87571935342578,
+                  18.41526412998397
+                ],
+                [
+                  68.87430590419358,
+                  18.415636460136742
+                ],
+                [
+                  68.87264795288462,
+                  18.416247041168898
+                ],
+                [
+                  68.86989848385645,
+                  18.418161904553546
+                ],
+                [
+                  68.86957628924779,
+                  18.418436462228726
+                ],
+                [
+                  68.86756062718813,
+                  18.4206876359454
+                ],
+                [
+                  68.86650423985449,
+                  18.42211437057145
+                ],
+                [
+                  68.86576133592838,
+                  18.423213442279724
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "probability": 0.75
+          },
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  68.83777701021462,
+                  18.425732137407824
+                ],
+                [
+                  68.83886025614763,
+                  18.427022738429468
+                ],
+                [
+                  68.83963337673437,
+                  18.42825890177707
+                ],
+                [
+                  68.84193101589713,
+                  18.428974470509125
+                ],
+                [
+                  68.84500210661406,
+                  18.43013617678599
+                ],
+                [
+                  68.84639836026925,
+                  18.430787156208336
+                ],
+                [
+                  68.8480732572502,
+                  18.431238242379592
+                ],
+                [
+                  68.85114448298766,
+                  18.43221862703996
+                ],
+                [
+                  68.85413252064608,
+                  18.43331541744787
+                ],
+                [
+                  68.85421570455043,
+                  18.433339144445267
+                ],
+                [
+                  68.85728699291823,
+                  18.43435580562269
+                ],
+                [
+                  68.86035830131068,
+                  18.43543868014362
+                ],
+                [
+                  68.86140523800762,
+                  18.435843264236496
+                ],
+                [
+                  68.86342964243062,
+                  18.43654696473593
+                ],
+                [
+                  68.86650102484148,
+                  18.43764585814575
+                ],
+                [
+                  68.86848872199197,
+                  18.43837079825114
+                ],
+                [
+                  68.869572441994,
+                  18.43876733250562
+                ],
+                [
+                  68.87264389466874,
+                  18.43991387129344
+                ],
+                [
+                  68.87537430942709,
+                  18.44089803941647
+                ],
+                [
+                  68.87571539257925,
+                  18.44103102841538
+                ],
+                [
+                  68.87878691514868,
+                  18.44225857107436
+                ],
+                [
+                  68.88185849063544,
+                  18.443407366122894
+                ],
+                [
+                  68.88190366315382,
+                  18.44342499228635
+                ],
+                [
+                  68.88493008901119,
+                  18.444734416976658
+                ],
+                [
+                  68.88798389175294,
+                  18.445951686604914
+                ],
+                [
+                  68.88800174294437,
+                  18.445959845482
+                ],
+                [
+                  68.89107342803862,
+                  18.44737572600383
+                ],
+                [
+                  68.89369163678877,
+                  18.448478168998786
+                ],
+                [
+                  68.89414516802047,
+                  18.448694763193657
+                ],
+                [
+                  68.8972169517811,
+                  18.450118962155717
+                ],
+                [
+                  68.89931884553822,
+                  18.451004477872157
+                ],
+                [
+                  68.9002887871407,
+                  18.45145946997315
+                ],
+                [
+                  68.90336067013239,
+                  18.452796838403557
+                ],
+                [
+                  68.90524334740468,
+                  18.453530614908626
+                ],
+                [
+                  68.90643259848842,
+                  18.454042812342124
+                ],
+                [
+                  68.90950456877964,
+                  18.455231979058837
+                ],
+                [
+                  68.91197935169194,
+                  18.456056526758314
+                ],
+                [
+                  68.91257657292113,
+                  18.456279188504045
+                ],
+                [
+                  68.91564861257189,
+                  18.457303968220057
+                ],
+                [
+                  68.91872067178312,
+                  18.45815096556905
+                ],
+                [
+                  68.9205538321933,
+                  18.458582031077068
+                ],
+                [
+                  68.92179275196612,
+                  18.458916778838578
+                ],
+                [
+                  68.9248648489311,
+                  18.459602473536204
+                ],
+                [
+                  68.92793694785732,
+                  18.460136939449484
+                ],
+                [
+                  68.93100904337162,
+                  18.460536392585496
+                ],
+                [
+                  68.93408112872736,
+                  18.460803309488
+                ],
+                [
+                  68.93715319444406,
+                  18.460925738432266
+                ],
+                [
+                  68.94022522636524,
+                  18.460874294030926
+                ],
+                [
+                  68.94329720265821,
+                  18.46059604237378
+                ],
+                [
+                  68.94636908896283,
+                  18.46000368028214
+                ],
+                [
+                  68.94944083029698,
+                  18.458957047747756
+                ],
+                [
+                  68.95023335122988,
+                  18.45857685804869
+                ],
+                [
+                  68.95251226053308,
+                  18.4569676950284
+                ],
+                [
+                  68.95348625882139,
+                  18.45604987428973
+                ],
+                [
+                  68.95499199049058,
+                  18.453523327099873
+                ],
+                [
+                  68.95558239280318,
+                  18.45099702639616
+                ],
+                [
+                  68.95556455410708,
+                  18.448470894798078
+                ],
+                [
+                  68.95509099783676,
+                  18.44594488977498
+                ],
+                [
+                  68.95430391855902,
+                  18.44341896901556
+                ],
+                [
+                  68.95345333206151,
+                  18.440893061427232
+                ],
+                [
+                  68.95309944273357,
+                  18.43836701711972
+                ],
+                [
+                  68.9544810163853,
+                  18.435840502533033
+                ],
+                [
+                  68.95557751640408,
+                  18.435170840812127
+                ],
+                [
+                  68.95864864843439,
+                  18.433778518493543
+                ],
+                [
+                  68.95985451075549,
+                  18.433312809357332
+                ],
+                [
+                  68.96171982325473,
+                  18.432654614558718
+                ],
+                [
+                  68.96479090634614,
+                  18.43138717729484
+                ],
+                [
+                  68.96598000180865,
+                  18.430784712855885
+                ],
+                [
+                  68.9678614932195,
+                  18.42892895527596
+                ],
+                [
+                  68.96839486728264,
+                  18.428257745873175
+                ],
+                [
+                  68.96824800809871,
+                  18.425731654397296
+                ],
+                [
+                  68.96786009859487,
+                  18.425248320017815
+                ],
+                [
+                  68.96631908773358,
+                  18.42320617119751
+                ],
+                [
+                  68.9647875463864,
+                  18.422083642869865
+                ],
+                [
+                  68.96283073471437,
+                  18.420681171093882
+                ],
+                [
+                  68.96171550814506,
+                  18.420088379442223
+                ],
+                [
+                  68.95864370165624,
+                  18.418587248806443
+                ],
+                [
+                  68.9576903806171,
+                  18.41815659512606
+                ],
+                [
+                  68.95557202129461,
+                  18.417322659538723
+                ],
+                [
+                  68.95250044922997,
+                  18.416276615542333
+                ],
+                [
+                  68.95032910715703,
+                  18.415632453816826
+                ],
+                [
+                  68.94942895121777,
+                  18.415366112670117
+                ],
+                [
+                  68.94635751736452,
+                  18.414580657847534
+                ],
+                [
+                  68.94328614476322,
+                  18.413936115591916
+                ],
+                [
+                  68.94021482006183,
+                  18.4134057887814
+                ],
+                [
+                  68.93811672041748,
+                  18.41310900299207
+                ],
+                [
+                  68.93714353065553,
+                  18.412957269070684
+                ],
+                [
+                  68.93407227096564,
+                  18.412583897643344
+                ],
+                [
+                  68.93100104071759,
+                  18.412308162334035
+                ],
+                [
+                  68.9279298322656,
+                  18.412113527864605
+                ],
+                [
+                  68.92485863911512,
+                  18.41198328447536
+                ],
+                [
+                  68.92178745568606,
+                  18.411898308284467
+                ],
+                [
+                  68.91871627743396,
+                  18.411836081407827
+                ],
+                [
+                  68.91564510122258,
+                  18.411771622237623
+                ],
+                [
+                  68.91257392571536,
+                  18.41168040062459
+                ],
+                [
+                  68.90950275149734,
+                  18.41154223795295
+                ],
+                [
+                  68.90643158076273,
+                  18.41134439747725
+                ],
+                [
+                  68.90336041665951,
+                  18.41108237915368
+                ],
+                [
+                  68.9002892625786,
+                  18.410758219701805
+                ],
+                [
+                  68.89891004938022,
+                  18.410586201276956
+                ],
+                [
+                  68.89721812246682,
+                  18.4103501345539
+                ],
+                [
+                  68.8941469998936,
+                  18.409877121787975
+                ],
+                [
+                  68.89107589580047,
+                  18.409377899220683
+                ],
+                [
+                  68.88800481089054,
+                  18.408860820002722
+                ],
+                [
+                  68.88493374587065,
+                  18.408328292941693
+                ],
+                [
+                  68.88341117430795,
+                  18.40805914390974
+                ],
+                [
+                  68.88186270385684,
+                  18.40776087973646
+                ],
+                [
+                  68.87879168239144,
+                  18.407190326668097
+                ],
+                [
+                  68.87572067867146,
+                  18.406635963404074
+                ],
+                [
+                  68.87264969404946,
+                  18.406084856117108
+                ],
+                [
+                  68.86964304607973,
+                  18.405531126738115
+                ],
+                [
+                  68.8695787317634,
+                  18.40551895047637
+                ],
+                [
+                  68.8665077832355,
+                  18.404983532447424
+                ],
+                [
+                  68.86343684801531,
+                  18.404473377427415
+                ],
+                [
+                  68.86036592762136,
+                  18.403976662271727
+                ],
+                [
+                  68.85729502400315,
+                  18.403483131573914
+                ],
+                [
+                  68.85431020456035,
+                  18.403001722008057
+                ],
+                [
+                  68.85422413792638,
+                  18.40298941266285
+                ],
+                [
+                  68.85115322170246,
+                  18.40265696873843
+                ],
+                [
+                  68.84808228270539,
+                  18.40243485383284
+                ],
+                [
+                  68.84501129527382,
+                  18.40238288514929
+                ],
+                [
+                  68.84194020738852,
+                  18.40262431610435
+                ],
+                [
+                  68.84031443074156,
+                  18.402997669465307
+                ],
+                [
+                  68.83938712993948,
+                  18.4055235131314
+                ],
+                [
+                  68.84192273102695,
+                  18.408050484177082
+                ],
+                [
+                  68.84193831186373,
+                  18.408061052579043
+                ],
+                [
+                  68.84500868063309,
+                  18.410283761214366
+                ],
+                [
+                  68.8453583143326,
+                  18.410577692756778
+                ],
+                [
+                  68.84807902063982,
+                  18.412849709010725
+                ],
+                [
+                  68.84834926306897,
+                  18.413104712764888
+                ],
+                [
+                  68.85004079612906,
+                  18.415631331855348
+                ],
+                [
+                  68.85002321177964,
+                  18.41815747235441
+                ],
+                [
+                  68.84808632749173,
+                  18.420683073846455
+                ],
+                [
+                  68.848076563423,
+                  18.420691572976096
+                ],
+                [
+                  68.84500460800876,
+                  18.422584555662684
+                ],
+                [
+                  68.8433921804743,
+                  18.42320781941139
+                ],
+                [
+                  68.84193273850717,
+                  18.424038557237463
+                ],
+                [
+                  68.83886088016591,
+                  18.42532122455038
+                ],
+                [
+                  68.83777701021462,
+                  18.425732137407824
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "probability": 0.9
+          },
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  68.80848380428127,
+                  18.420667636343676
+                ],
+                [
+                  68.8083462214351,
+                  18.423193711844668
+                ],
+                [
+                  68.81018914097234,
+                  18.425720757704507
+                ],
+                [
+                  68.81121757630773,
+                  18.426472797833977
+                ],
+                [
+                  68.81368755796652,
+                  18.42824856493344
+                ],
+                [
+                  68.81428794273154,
+                  18.428565857253712
+                ],
+                [
+                  68.81735866674198,
+                  18.430081878386737
+                ],
+                [
+                  68.81889002661329,
+                  18.43077706342978
+                ],
+                [
+                  68.82042954594583,
+                  18.431383627560233
+                ],
+                [
+                  68.82350057665276,
+                  18.432454205079548
+                ],
+                [
+                  68.82629958427302,
+                  18.43330631522552
+                ],
+                [
+                  68.8265717049156,
+                  18.433388727149502
+                ],
+                [
+                  68.82964290806535,
+                  18.434223921270938
+                ],
+                [
+                  68.83271419154103,
+                  18.434933139586306
+                ],
+                [
+                  68.8357855340987,
+                  18.435554179120093
+                ],
+                [
+                  68.83730476780772,
+                  18.43583654246491
+                ],
+                [
+                  68.838856908803,
+                  18.436147658861085
+                ],
+                [
+                  68.8419283145116,
+                  18.43671265199261
+                ],
+                [
+                  68.84499975130308,
+                  18.43724434886877
+                ],
+                [
+                  68.84807120818068,
+                  18.437772160701613
+                ],
+                [
+                  68.85114267833345,
+                  18.438318411549012
+                ],
+                [
+                  68.85138498199711,
+                  18.43836698105168
+                ],
+                [
+                  68.8542141307318,
+                  18.438998198447408
+                ],
+                [
+                  68.85728559827365,
+                  18.439712502919225
+                ],
+                [
+                  68.86035708629038,
+                  18.44044693835897
+                ],
+                [
+                  68.8621250010646,
+                  18.440895697377545
+                ],
+                [
+                  68.86342857725482,
+                  18.44128422518243
+                ],
+                [
+                  68.86650007398131,
+                  18.442237240279542
+                ],
+                [
+                  68.8695716126197,
+                  18.443147651773867
+                ],
+                [
+                  68.87046203335333,
+                  18.443423417703805
+                ],
+                [
+                  68.87264315258616,
+                  18.444238751351136
+                ],
+                [
+                  68.87571473112418,
+                  18.44533104742915
+                ],
+                [
+                  68.87750973159498,
+                  18.445950607274472
+                ],
+                [
+                  68.87878633895369,
+                  18.446493232757177
+                ],
+                [
+                  68.88185797605772,
+                  18.447756961895802
+                ],
+                [
+                  68.88372274040329,
+                  18.448477454700647
+                ],
+                [
+                  68.88492965557997,
+                  18.449045382608986
+                ],
+                [
+                  68.8880013741849,
+                  18.450414742951416
+                ],
+                [
+                  68.88941387999061,
+                  18.451004063416306
+                ],
+                [
+                  68.89107313894044,
+                  18.451822772050235
+                ],
+                [
+                  68.89414495587901,
+                  18.453185538551548
+                ],
+                [
+                  68.89496793704046,
+                  18.453530495610426
+                ],
+                [
+                  68.8972168191879,
+                  18.454618583894938
+                ],
+                [
+                  68.90028873545337,
+                  18.455879667262774
+                ],
+                [
+                  68.90074511176196,
+                  18.456056766610793
+                ],
+                [
+                  68.90336069707693,
+                  18.457226385991977
+                ],
+                [
+                  68.90643270128865,
+                  18.458351050721046
+                ],
+                [
+                  68.9071241679903,
+                  18.4585828468016
+                ],
+                [
+                  68.90950474753997,
+                  18.459524802500155
+                ],
+                [
+                  68.91257682530838,
+                  18.460526448607848
+                ],
+                [
+                  68.91469401046271,
+                  18.46110863797199
+                ],
+                [
+                  68.91564893134124,
+                  18.461432735187493
+                ],
+                [
+                  68.91872107021827,
+                  18.462345395404174
+                ],
+                [
+                  68.92179322084336,
+                  18.463074345621997
+                ],
+                [
+                  68.92467832052172,
+                  18.463633857353614
+                ],
+                [
+                  68.92486538145168,
+                  18.463681128147297
+                ],
+                [
+                  68.92793757264286,
+                  18.46434851689756
+                ],
+                [
+                  68.93100976232783,
+                  18.464863905002705
+                ],
+                [
+                  68.93408194737647,
+                  18.46525436645815
+                ],
+                [
+                  68.93715412411784,
+                  18.465534745817433
+                ],
+                [
+                  68.94022628761633,
+                  18.465709315077355
+                ],
+                [
+                  68.94329843076189,
+                  18.465771902030603
+                ],
+                [
+                  68.94637054297965,
+                  18.46570447212354
+                ],
+                [
+                  68.94944260827376,
+                  18.465473824319364
+                ],
+                [
+                  68.95251460214902,
+                  18.465025636860823
+                ],
+                [
+                  68.95558648664334,
+                  18.46427444329174
+                ],
+                [
+                  68.95740378791082,
+                  18.463627179375543
+                ],
+                [
+                  68.95865819631341,
+                  18.463069142506196
+                ],
+                [
+                  68.9617012804952,
+                  18.461099750105063
+                ],
+                [
+                  68.96172959038438,
+                  18.461070799000428
+                ],
+                [
+                  68.96380535910576,
+                  18.458572946230788
+                ],
+                [
+                  68.96479828845379,
+                  18.45604648744196
+                ],
+                [
+                  68.96479981567842,
+                  18.45603710275134
+                ],
+                [
+                  68.96523950099903,
+                  18.453520206509598
+                ],
+                [
+                  68.96520465277204,
+                  18.4509940822138
+                ],
+                [
+                  68.96479707888473,
+                  18.448468080292635
+                ],
+                [
+                  68.96479707888473,
+                  18.448468080292635
+                ],
+                [
+                  68.96428713230165,
+                  18.44594211026572
+                ],
+                [
+                  68.96389900029706,
+                  18.443416098708212
+                ],
+                [
+                  68.96432700467976,
+                  18.440889820834084
+                ],
+                [
+                  68.9647941466012,
+                  18.4403554389435
+                ],
+                [
+                  68.96730934584798,
+                  18.438362684018045
+                ],
+                [
+                  68.96786497775719,
+                  18.438122444863943
+                ],
+                [
+                  68.97093614189039,
+                  18.436928170444656
+                ],
+                [
+                  68.97361146158767,
+                  18.43583428205756
+                ],
+                [
+                  68.9740072363569,
+                  18.43566807791902
+                ],
+                [
+                  68.97707816248572,
+                  18.434122018792547
+                ],
+                [
+                  68.97834852983752,
+                  18.433306303597575
+                ],
+                [
+                  68.98014834543307,
+                  18.431046405266088
+                ],
+                [
+                  68.9803330003964,
+                  18.430779357435487
+                ],
+                [
+                  68.98050132506803,
+                  18.428253146469366
+                ],
+                [
+                  68.98014677833726,
+                  18.42756374660144
+                ],
+                [
+                  68.97933194217165,
+                  18.425727482002195
+                ],
+                [
+                  68.97707349034498,
+                  18.42331196910772
+                ],
+                [
+                  68.97697717107832,
+                  18.423202279440424
+                ],
+                [
+                  68.97400113651854,
+                  18.420949819534936
+                ],
+                [
+                  68.97363306669624,
+                  18.42067742111185
+                ],
+                [
+                  68.97092905529541,
+                  18.419063380154572
+                ],
+                [
+                  68.96922992599079,
+                  18.418152879296926
+                ],
+                [
+                  68.96785715072981,
+                  18.417466359688277
+                ],
+                [
+                  68.96478538949758,
+                  18.4161092164199
+                ],
+                [
+                  68.9635645037983,
+                  18.41562864597024
+                ],
+                [
+                  68.96171371569115,
+                  18.414866326124283
+                ],
+                [
+                  68.95864214067419,
+                  18.413791330649623
+                ],
+                [
+                  68.95629412492083,
+                  18.413104705854856
+                ],
+                [
+                  68.95557064748111,
+                  18.41285817683413
+                ],
+                [
+                  68.95249918791231,
+                  18.411926692649978
+                ],
+                [
+                  68.94942781215126,
+                  18.411181590651314
+                ],
+                [
+                  68.94640099604389,
+                  18.4105811136217
+                ],
+                [
+                  68.9463564967627,
+                  18.410569782533003
+                ],
+                [
+                  68.94328518372419,
+                  18.409876117934054
+                ],
+                [
+                  68.94021392674566,
+                  18.4093260175176
+                ],
+                [
+                  68.93714271167411,
+                  18.408887132377906
+                ],
+                [
+                  68.93407152842666,
+                  18.408536778439203
+                ],
+                [
+                  68.93100036959382,
+                  18.40825868625099
+                ],
+                [
+                  68.92818349158436,
+                  18.408058321712378
+                ],
+                [
+                  68.92792922842844,
+                  18.408033256844007
+                ],
+                [
+                  68.92485809430205,
+                  18.407800409317286
+                ],
+                [
+                  68.92178697504018,
+                  18.40762620506986
+                ],
+                [
+                  68.91871586554618,
+                  18.40748980327161
+                ],
+                [
+                  68.91564476208971,
+                  18.40736890167979
+                ],
+                [
+                  68.91257366246339,
+                  18.407240194114358
+                ],
+                [
+                  68.90950256616543,
+                  18.40708162551452
+                ],
+                [
+                  68.90643147437022,
+                  18.406875819903025
+                ],
+                [
+                  68.90336038953173,
+                  18.40661310882463
+                ],
+                [
+                  68.90028931468915,
+                  18.406292449034282
+                ],
+                [
+                  68.8972182527551,
+                  18.405919611149436
+                ],
+                [
+                  68.89438014274104,
+                  18.40553377038492
+                ],
+                [
+                  68.89414720659872,
+                  18.405492600943663
+                ],
+                [
+                  68.891076186531,
+                  18.40489688869804
+                ],
+                [
+                  68.88800518754992,
+                  18.404301657439987
+                ],
+                [
+                  68.88493420874637,
+                  18.403715694767648
+                ],
+                [
+                  68.88186324948941,
+                  18.403140154130053
+                ],
+                [
+                  68.8811656311867,
+                  18.403006610126795
+                ],
+                [
+                  68.8787923268662,
+                  18.402445115592393
+                ],
+                [
+                  68.87572142696268,
+                  18.40176259299638
+                ],
+                [
+                  68.87265054375698,
+                  18.401123850507656
+                ],
+                [
+                  68.86957967793423,
+                  18.400512931986963
+                ],
+                [
+                  68.86940860184491,
+                  18.400478787959926
+                ],
+                [
+                  68.86650885750275,
+                  18.399787174815362
+                ],
+                [
+                  68.86343804996308,
+                  18.399118584901125
+                ],
+                [
+                  68.86036725429557,
+                  18.398498811835378
+                ],
+                [
+                  68.8574969754224,
+                  18.397950201098674
+                ],
+                [
+                  68.85729647405978,
+                  18.397904163691276
+                ],
+                [
+                  68.85422573255215,
+                  18.397245902075618
+                ],
+                [
+                  68.85115499081695,
+                  18.396667381046914
+                ],
+                [
+                  68.84808424813912,
+                  18.396157337072694
+                ],
+                [
+                  68.84501350307717,
+                  18.39570911716401
+                ],
+                [
+                  68.84271225275089,
+                  18.39541998706115
+                ],
+                [
+                  68.84194275795947,
+                  18.395306604343325
+                ],
+                [
+                  68.83887200696263,
+                  18.3949590613925
+                ],
+                [
+                  68.83580122432893,
+                  18.394725962319672
+                ],
+                [
+                  68.83273039950573,
+                  18.394618427711396
+                ],
+                [
+                  68.82965951589392,
+                  18.394660114032728
+                ],
+                [
+                  68.82658854744197,
+                  18.394892462034992
+                ],
+                [
+                  68.82351745298502,
+                  18.395383672200964
+                ],
+                [
+                  68.82339572435474,
+                  18.39541294442179
+                ],
+                [
+                  68.82044602723441,
+                  18.396538971331427
+                ],
+                [
+                  68.81831521766394,
+                  18.39793691622278
+                ],
+                [
+                  68.81759625696357,
+                  18.400462746632538
+                ],
+                [
+                  68.81874002436508,
+                  18.402989402338026
+                ],
+                [
+                  68.82044210453213,
+                  18.404837460378374
+                ],
+                [
+                  68.82105606704302,
+                  18.405516555636396
+                ],
+                [
+                  68.82351187210753,
+                  18.407649709536674
+                ],
+                [
+                  68.82399486025055,
+                  18.408043937887946
+                ],
+                [
+                  68.82658178434936,
+                  18.410358880853483
+                ],
+                [
+                  68.82685426347939,
+                  18.410571242541863
+                ],
+                [
+                  68.8281398199649,
+                  18.413097895409592
+                ],
+                [
+                  68.82658007356682,
+                  18.414269478791734
+                ],
+                [
+                  68.82350829537378,
+                  18.415507216468175
+                ],
+                [
+                  68.82310440632008,
+                  18.41562200785396
+                ],
+                [
+                  68.82043679300726,
+                  18.41606889571904
+                ],
+                [
+                  68.81736526753726,
+                  18.416636971011215
+                ],
+                [
+                  68.81429363650368,
+                  18.417372913777466
+                ],
+                [
+                  68.81195796869359,
+                  18.4181431768426
+                ],
+                [
+                  68.8112217611026,
+                  18.418523443570667
+                ],
+                [
+                  68.80848380428127,
+                  18.420667636343676
+                ]
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "age_estimate_hours": {
+      "value": 20.0,
+      "confidence_range": [
+        16.0,
+        24.5
+      ],
+      "method": "fay_spreading_inversion"
+    },
+    "ensemble_members": [
+      {
+        "lon": 68.831095,
+        "lat": 18.426359,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.919854,
+        "lat": 18.447703,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.918307,
+        "lat": 18.435445,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.907259,
+        "lat": 18.431641,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.878369,
+        "lat": 18.41285,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.841205,
+        "lat": 18.403948,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.927348,
+        "lat": 18.44206,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.947982,
+        "lat": 18.424328,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.943886,
+        "lat": 18.420742,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.918794,
+        "lat": 18.422263,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.880461,
+        "lat": 18.428681,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.915822,
+        "lat": 18.441413,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.930043,
+        "lat": 18.455105,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.893334,
+        "lat": 18.424535,
+        "time": "2026-09-11T05:07:36.174193"
+      },
+      {
+        "lon": 68.880882,
+        "lat": 18.433645,
+        "time": "2026-09-11T05:07:36.174193"
+      }
+    ],
+    "forward_hypotheses": [],
+    "data_provenance": "real_detector"
+  },
+  "trajectories": [
+    {
+      "member_id": 1,
+      "windage_coefficient": 0.0386,
+      "current_scale": 1.017,
+      "stokes_drift_factor": 0.0181,
+      "beached": false,
+      "lons": [
+        68.831095,
+        68.850793,
+        68.872759,
+        68.893223,
+        68.915419,
+        68.939094,
+        68.958744,
+        68.979812,
+        69.001483,
+        69.022987,
+        69.044223,
+        69.067603,
+        69.089952,
+        69.112845,
+        69.134984,
+        69.158283,
+        69.179939,
+        69.201489,
+        69.223326,
+        69.246148,
+        69.269528,
+        69.2938,
+        69.317179,
+        69.33982,
+        69.362581
+      ],
+      "lats": [
+        18.426359,
+        18.428866,
+        18.427083,
+        18.427823,
+        18.427896,
+        18.425933,
+        18.425852,
+        18.426758,
+        18.426655,
+        18.425604,
+        18.426783,
+        18.426114,
+        18.425176,
+        18.425402,
+        18.424218,
+        18.424824,
+        18.423961,
+        18.423856,
+        18.42273,
+        18.423173,
+        18.422164,
+        18.421557,
+        18.421019,
+        18.420101,
+        18.42035
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 2,
+      "windage_coefficient": 0.0284,
+      "current_scale": 1.07,
+      "stokes_drift_factor": 0.0147,
+      "beached": false,
+      "lons": [
+        68.919854,
+        68.932867,
+        68.951544,
+        68.967879,
+        68.983785,
+        69.000762,
+        69.018118,
+        69.035813,
+        69.05385,
+        69.071637,
+        69.089793,
+        69.10807,
+        69.126623,
+        69.14342,
+        69.163238,
+        69.183126,
+        69.20288,
+        69.220549,
+        69.239845,
+        69.258443,
+        69.276529,
+        69.295141,
+        69.313954,
+        69.333956,
+        69.353223
+      ],
+      "lats": [
+        18.447703,
+        18.445118,
+        18.441862,
+        18.441027,
+        18.438848,
+        18.440648,
+        18.439009,
+        18.4385,
+        18.437442,
+        18.436114,
+        18.433802,
+        18.432521,
+        18.432925,
+        18.430519,
+        18.43004,
+        18.43041,
+        18.428573,
+        18.426432,
+        18.424295,
+        18.422947,
+        18.420966,
+        18.420468,
+        18.419942,
+        18.417567,
+        18.416044
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 3,
+      "windage_coefficient": 0.028,
+      "current_scale": 1.018,
+      "stokes_drift_factor": 0.0165,
+      "beached": false,
+      "lons": [
+        68.918307,
+        68.934126,
+        68.950804,
+        68.969077,
+        68.986694,
+        69.005073,
+        69.022331,
+        69.040324,
+        69.058532,
+        69.079377,
+        69.098414,
+        69.116311,
+        69.134529,
+        69.153961,
+        69.173672,
+        69.192601,
+        69.212673,
+        69.230792,
+        69.248906,
+        69.268338,
+        69.287492,
+        69.30581,
+        69.325426,
+        69.345152,
+        69.365439
+      ],
+      "lats": [
+        18.435445,
+        18.433882,
+        18.435215,
+        18.434559,
+        18.434416,
+        18.434017,
+        18.432992,
+        18.431463,
+        18.433428,
+        18.433468,
+        18.432862,
+        18.430331,
+        18.429173,
+        18.428281,
+        18.42655,
+        18.426939,
+        18.425556,
+        18.426705,
+        18.426034,
+        18.424778,
+        18.424936,
+        18.424059,
+        18.424052,
+        18.423042,
+        18.422108
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 4,
+      "windage_coefficient": 0.0267,
+      "current_scale": 1.054,
+      "stokes_drift_factor": 0.0179,
+      "beached": false,
+      "lons": [
+        68.907259,
+        68.9255,
+        68.943831,
+        68.961318,
+        68.981869,
+        69.000007,
+        69.019442,
+        69.037591,
+        69.05611,
+        69.075661,
+        69.092857,
+        69.111897,
+        69.131624,
+        69.150238,
+        69.170857,
+        69.190648,
+        69.209223,
+        69.227173,
+        69.246178,
+        69.266001,
+        69.287069,
+        69.305683,
+        69.326535,
+        69.346255,
+        69.365168
+      ],
+      "lats": [
+        18.431641,
+        18.432797,
+        18.431466,
+        18.430375,
+        18.431379,
+        18.429074,
+        18.42918,
+        18.428779,
+        18.428776,
+        18.429422,
+        18.428058,
+        18.42881,
+        18.429289,
+        18.427864,
+        18.4268,
+        18.426652,
+        18.426458,
+        18.425912,
+        18.426263,
+        18.426677,
+        18.426183,
+        18.426437,
+        18.426944,
+        18.426514,
+        18.424883
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 5,
+      "windage_coefficient": 0.0325,
+      "current_scale": 1.005,
+      "stokes_drift_factor": 0.0151,
+      "beached": false,
+      "lons": [
+        68.878369,
+        68.897101,
+        68.915172,
+        68.933988,
+        68.950256,
+        68.970389,
+        68.987668,
+        69.00738,
+        69.026592,
+        69.046402,
+        69.064759,
+        69.084937,
+        69.103831,
+        69.123242,
+        69.142841,
+        69.163018,
+        69.183561,
+        69.204519,
+        69.225997,
+        69.246336,
+        69.267102,
+        69.287342,
+        69.307945,
+        69.327134,
+        69.347875
+      ],
+      "lats": [
+        18.41285,
+        18.411149,
+        18.412263,
+        18.413867,
+        18.412691,
+        18.413619,
+        18.412375,
+        18.412654,
+        18.412532,
+        18.410849,
+        18.410659,
+        18.41052,
+        18.410145,
+        18.410171,
+        18.410356,
+        18.410389,
+        18.411114,
+        18.411711,
+        18.413602,
+        18.41328,
+        18.412016,
+        18.412358,
+        18.411918,
+        18.412625,
+        18.41178
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 6,
+      "windage_coefficient": 0.0345,
+      "current_scale": 1.023,
+      "stokes_drift_factor": 0.0174,
+      "beached": false,
+      "lons": [
+        68.841205,
+        68.858078,
+        68.878175,
+        68.898457,
+        68.916241,
+        68.939917,
+        68.961045,
+        68.981907,
+        69.003988,
+        69.026413,
+        69.048017,
+        69.069834,
+        69.090982,
+        69.11236,
+        69.132696,
+        69.155558,
+        69.176438,
+        69.198478,
+        69.219986,
+        69.241075,
+        69.26425,
+        69.286224,
+        69.308284,
+        69.330777,
+        69.352027
+      ],
+      "lats": [
+        18.403948,
+        18.407766,
+        18.407843,
+        18.409676,
+        18.40912,
+        18.410855,
+        18.410706,
+        18.408581,
+        18.408303,
+        18.409726,
+        18.41153,
+        18.412692,
+        18.413362,
+        18.413863,
+        18.414835,
+        18.413367,
+        18.413881,
+        18.415242,
+        18.415919,
+        18.415188,
+        18.414764,
+        18.414188,
+        18.414515,
+        18.414787,
+        18.41435
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 7,
+      "windage_coefficient": 0.0295,
+      "current_scale": 1.051,
+      "stokes_drift_factor": 0.014,
+      "beached": false,
+      "lons": [
+        68.927348,
+        68.941819,
+        68.959109,
+        68.97396,
+        68.992666,
+        69.010511,
+        69.027747,
+        69.043682,
+        69.060349,
+        69.078806,
+        69.097293,
+        69.11612,
+        69.135595,
+        69.151889,
+        69.170537,
+        69.190094,
+        69.208607,
+        69.2285,
+        69.246326,
+        69.266413,
+        69.28525,
+        69.303767,
+        69.322725,
+        69.342443,
+        69.361337
+      ],
+      "lats": [
+        18.44206,
+        18.442127,
+        18.441526,
+        18.441532,
+        18.438099,
+        18.437631,
+        18.439193,
+        18.437559,
+        18.435525,
+        18.434699,
+        18.432464,
+        18.432865,
+        18.432186,
+        18.43322,
+        18.431569,
+        18.430004,
+        18.429503,
+        18.428031,
+        18.427549,
+        18.425713,
+        18.424396,
+        18.423375,
+        18.422217,
+        18.421422,
+        18.419802
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 8,
+      "windage_coefficient": 0.0266,
+      "current_scale": 0.883,
+      "stokes_drift_factor": 0.0149,
+      "beached": false,
+      "lons": [
+        68.947982,
+        68.962331,
+        68.976367,
+        68.993906,
+        69.010443,
+        69.026541,
+        69.041771,
+        69.058561,
+        69.07594,
+        69.094158,
+        69.110745,
+        69.128609,
+        69.145527,
+        69.162248,
+        69.181224,
+        69.198326,
+        69.216497,
+        69.234236,
+        69.251939,
+        69.269337,
+        69.286515,
+        69.304994,
+        69.322068,
+        69.338392,
+        69.357059
+      ],
+      "lats": [
+        18.424328,
+        18.423165,
+        18.423488,
+        18.424518,
+        18.423361,
+        18.422565,
+        18.423405,
+        18.424509,
+        18.423924,
+        18.423527,
+        18.422719,
+        18.422569,
+        18.423322,
+        18.424063,
+        18.423683,
+        18.424373,
+        18.424157,
+        18.423347,
+        18.423429,
+        18.423476,
+        18.421015,
+        18.420984,
+        18.42134,
+        18.419486,
+        18.419993
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 9,
+      "windage_coefficient": 0.0267,
+      "current_scale": 0.974,
+      "stokes_drift_factor": 0.0149,
+      "beached": false,
+      "lons": [
+        68.943886,
+        68.961186,
+        68.976478,
+        68.994567,
+        69.01007,
+        69.02751,
+        69.041208,
+        69.057542,
+        69.07618,
+        69.094013,
+        69.111536,
+        69.128811,
+        69.14567,
+        69.162411,
+        69.180896,
+        69.197179,
+        69.21433,
+        69.231637,
+        69.250008,
+        69.269249,
+        69.288273,
+        69.306133,
+        69.324257,
+        69.340793,
+        69.360018
+      ],
+      "lats": [
+        18.420742,
+        18.421864,
+        18.420686,
+        18.421327,
+        18.419743,
+        18.419925,
+        18.419002,
+        18.41823,
+        18.417352,
+        18.418547,
+        18.417602,
+        18.419364,
+        18.419185,
+        18.419959,
+        18.420625,
+        18.419249,
+        18.419403,
+        18.419835,
+        18.419809,
+        18.419496,
+        18.420589,
+        18.420778,
+        18.419686,
+        18.419638,
+        18.419763
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 10,
+      "windage_coefficient": 0.0326,
+      "current_scale": 0.962,
+      "stokes_drift_factor": 0.0124,
+      "beached": false,
+      "lons": [
+        68.918794,
+        68.935574,
+        68.950395,
+        68.965157,
+        68.981084,
+        68.999342,
+        69.017594,
+        69.035586,
+        69.054502,
+        69.074029,
+        69.091512,
+        69.109714,
+        69.128318,
+        69.146393,
+        69.165792,
+        69.183421,
+        69.202275,
+        69.220181,
+        69.239793,
+        69.259383,
+        69.279054,
+        69.297115,
+        69.315921,
+        69.33516,
+        69.355021
+      ],
+      "lats": [
+        18.422263,
+        18.422546,
+        18.421604,
+        18.420169,
+        18.418909,
+        18.419055,
+        18.416957,
+        18.417333,
+        18.416721,
+        18.417039,
+        18.418453,
+        18.418506,
+        18.419521,
+        18.418665,
+        18.418487,
+        18.417717,
+        18.418293,
+        18.418433,
+        18.418464,
+        18.417278,
+        18.416765,
+        18.417117,
+        18.416722,
+        18.415338,
+        18.415968
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 11,
+      "windage_coefficient": 0.033,
+      "current_scale": 0.949,
+      "stokes_drift_factor": 0.0175,
+      "beached": false,
+      "lons": [
+        68.880461,
+        68.901986,
+        68.921447,
+        68.940664,
+        68.958886,
+        68.97895,
+        68.998661,
+        69.018584,
+        69.037175,
+        69.057697,
+        69.077865,
+        69.096661,
+        69.117365,
+        69.13745,
+        69.158935,
+        69.178196,
+        69.198642,
+        69.218707,
+        69.239841,
+        69.259677,
+        69.282046,
+        69.302448,
+        69.324608,
+        69.344961,
+        69.365762
+      ],
+      "lats": [
+        18.428681,
+        18.433242,
+        18.435039,
+        18.433853,
+        18.434712,
+        18.43455,
+        18.435372,
+        18.435034,
+        18.43385,
+        18.434964,
+        18.434581,
+        18.433624,
+        18.433958,
+        18.433568,
+        18.430957,
+        18.429725,
+        18.428787,
+        18.428289,
+        18.426709,
+        18.425804,
+        18.425675,
+        18.424883,
+        18.424938,
+        18.423755,
+        18.423302
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 12,
+      "windage_coefficient": 0.0322,
+      "current_scale": 0.978,
+      "stokes_drift_factor": 0.0146,
+      "beached": false,
+      "lons": [
+        68.915822,
+        68.932086,
+        68.947726,
+        68.966937,
+        68.983015,
+        68.999581,
+        69.016445,
+        69.036307,
+        69.055381,
+        69.073652,
+        69.093619,
+        69.1148,
+        69.133298,
+        69.151677,
+        69.171146,
+        69.190036,
+        69.208375,
+        69.227685,
+        69.246258,
+        69.266139,
+        69.285708,
+        69.305648,
+        69.324371,
+        69.344337,
+        69.364428
+      ],
+      "lats": [
+        18.441413,
+        18.441327,
+        18.441713,
+        18.441841,
+        18.442456,
+        18.440108,
+        18.436759,
+        18.43674,
+        18.434024,
+        18.434952,
+        18.434479,
+        18.434663,
+        18.433976,
+        18.433269,
+        18.4321,
+        18.43175,
+        18.429963,
+        18.430033,
+        18.430125,
+        18.429597,
+        18.42904,
+        18.42699,
+        18.424892,
+        18.42509,
+        18.423829
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 13,
+      "windage_coefficient": 0.0273,
+      "current_scale": 1.12,
+      "stokes_drift_factor": 0.016,
+      "beached": false,
+      "lons": [
+        68.930043,
+        68.948517,
+        68.964919,
+        68.979552,
+        68.994791,
+        69.014444,
+        69.030427,
+        69.047319,
+        69.064417,
+        69.082392,
+        69.10132,
+        69.12082,
+        69.13806,
+        69.155773,
+        69.174573,
+        69.192958,
+        69.211641,
+        69.230448,
+        69.249594,
+        69.268175,
+        69.287257,
+        69.306323,
+        69.324677,
+        69.341875,
+        69.360122
+      ],
+      "lats": [
+        18.455105,
+        18.453964,
+        18.452627,
+        18.451808,
+        18.449243,
+        18.448295,
+        18.44573,
+        18.445633,
+        18.444567,
+        18.443694,
+        18.441094,
+        18.43924,
+        18.437524,
+        18.438826,
+        18.437461,
+        18.436915,
+        18.434216,
+        18.431905,
+        18.430444,
+        18.429039,
+        18.426267,
+        18.425022,
+        18.422975,
+        18.421675,
+        18.42067
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 14,
+      "windage_coefficient": 0.0309,
+      "current_scale": 0.931,
+      "stokes_drift_factor": 0.0174,
+      "beached": false,
+      "lons": [
+        68.893334,
+        68.912325,
+        68.933468,
+        68.953751,
+        68.97065,
+        68.989948,
+        69.00924,
+        69.027613,
+        69.045139,
+        69.063497,
+        69.084945,
+        69.103245,
+        69.123715,
+        69.143861,
+        69.162723,
+        69.182835,
+        69.202731,
+        69.221726,
+        69.243545,
+        69.263566,
+        69.284645,
+        69.30495,
+        69.325764,
+        69.346689,
+        69.366701
+      ],
+      "lats": [
+        18.424535,
+        18.425217,
+        18.424444,
+        18.422902,
+        18.422535,
+        18.423305,
+        18.422851,
+        18.421808,
+        18.422822,
+        18.422006,
+        18.423311,
+        18.424012,
+        18.424054,
+        18.425919,
+        18.426105,
+        18.423806,
+        18.423785,
+        18.424435,
+        18.423872,
+        18.424233,
+        18.424197,
+        18.425025,
+        18.424718,
+        18.42605,
+        18.425163
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    },
+    {
+      "member_id": 15,
+      "windage_coefficient": 0.0305,
+      "current_scale": 1.077,
+      "stokes_drift_factor": 0.0173,
+      "beached": false,
+      "lons": [
+        68.880882,
+        68.902339,
+        68.920653,
+        68.940669,
+        68.959054,
+        68.976887,
+        68.997065,
+        69.016342,
+        69.035306,
+        69.055484,
+        69.075871,
+        69.094476,
+        69.114358,
+        69.133966,
+        69.154974,
+        69.176115,
+        69.196716,
+        69.217604,
+        69.238773,
+        69.259407,
+        69.279872,
+        69.300579,
+        69.319825,
+        69.340734,
+        69.362574
+      ],
+      "lats": [
+        18.433645,
+        18.433556,
+        18.431967,
+        18.433779,
+        18.434126,
+        18.43342,
+        18.432944,
+        18.432662,
+        18.430644,
+        18.429215,
+        18.429396,
+        18.427603,
+        18.428007,
+        18.428028,
+        18.426235,
+        18.425834,
+        18.424633,
+        18.42377,
+        18.423964,
+        18.42457,
+        18.425877,
+        18.424302,
+        18.423572,
+        18.423145,
+        18.422421
+      ],
+      "times": [
+        "2026-09-11T05:07:36.174193",
+        "2026-09-11T06:07:36.174193",
+        "2026-09-11T07:07:36.174193",
+        "2026-09-11T08:07:36.174193",
+        "2026-09-11T09:07:36.174193",
+        "2026-09-11T10:07:36.174193",
+        "2026-09-11T11:07:36.174193",
+        "2026-09-11T12:07:36.174193",
+        "2026-09-11T13:07:36.174193",
+        "2026-09-11T14:07:36.174193",
+        "2026-09-11T15:07:36.174193",
+        "2026-09-11T16:07:36.174193",
+        "2026-09-11T17:07:36.174193",
+        "2026-09-11T18:07:36.174193",
+        "2026-09-11T19:07:36.174193",
+        "2026-09-11T20:07:36.174193",
+        "2026-09-11T21:07:36.174193",
+        "2026-09-11T22:07:36.174193",
+        "2026-09-11T23:07:36.174193",
+        "2026-09-12T00:07:36.174193",
+        "2026-09-12T01:07:36.174193",
+        "2026-09-12T02:07:36.174193",
+        "2026-09-12T03:07:36.174193",
+        "2026-09-12T04:07:36.174193",
+        "2026-09-12T05:07:36.174193"
+      ],
+      "weathering": {
+        "mass_remaining_pct": [
+          99.8,
+          96.3,
+          93.0,
+          90.1,
+          87.4,
+          84.9,
+          82.7,
+          80.5,
+          78.6,
+          76.7,
+          75.0,
+          73.4,
+          71.8,
+          70.3,
+          68.9,
+          67.6,
+          66.3,
+          65.1,
+          63.9,
+          62.7,
+          61.6,
+          60.6,
+          59.6,
+          58.6,
+          57.6
+        ],
+        "water_cut_pct": [
+          0.2,
+          3.3,
+          6.4,
+          9.3,
+          12.2,
+          14.8,
+          17.4,
+          19.8,
+          22.1,
+          24.3,
+          26.5,
+          28.4,
+          30.3,
+          32.2,
+          33.9,
+          35.5,
+          37.1,
+          38.6,
+          40.0,
+          41.3,
+          42.6,
+          43.8,
+          45.0,
+          46.1,
+          47.1
+        ],
+        "viscosity_cst": [
+          7.9,
+          9.8,
+          12.2,
+          14.8,
+          17.9,
+          21.4,
+          25.3,
+          29.8,
+          34.8,
+          40.3,
+          46.6,
+          53.5,
+          61.1,
+          69.5,
+          78.8,
+          88.9,
+          100.0,
+          112.0,
+          125.0,
+          139.1,
+          154.2,
+          170.5,
+          187.9,
+          206.5,
+          226.2
+        ],
+        "chemical_phase": [
+          "Fresh Crude",
+          "Fresh Crude",
+          "Fresh Crude",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Evaporative Loss",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse",
+          "Water-in-Oil Mousse"
+        ]
+      },
+      "completed": true
+    }
+  ],
+  "naval_intercept_advisory": {
+    "jurisdiction_zone": "Indian Exclusive Economic Zone (200 NM)",
+    "sovereign_state": "Republic of India",
+    "statutory_authority": "Territorial Waters, Continental Shelf, EEZ Act 1976 (Act No. 80 of 1976), Sec. 7; UNCLOS Art. 211(5)",
+    "operational_directive": "DISPATCH INDIAN COAST GUARD OPV / FAST PATROL CRAFT",
+    "coordinating_command": "Indian Coast Guard Regional HQ (West)",
+    "tactical_urgency": "IMMEDIATE",
+    "admiralty_evidence_hash": "SHA256:68ca07cde39bcc0f22d16a2962b6595ff84b79c751c7f9b46e5acd5d3d8cfc09"
+  }
+}

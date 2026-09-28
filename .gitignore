@@ -1,9 +1,9 @@
 # ==============================================================================
-# OilTrace — Git Ignore Configuration (SIH26143 / NTRO Problem Statement)
+# OilTrace — Git Ignore Configuration (Production / Remote GitHub)
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
-# 1. Environment, Secrets & Credentials (CRITICAL - NEVER COMMIT)
+# 1. Environment, Secrets & Local Credentials (CRITICAL - NEVER COMMIT)
 # ------------------------------------------------------------------------------
 .env
 .env.*
@@ -17,17 +17,53 @@
 secrets/
 
 # ------------------------------------------------------------------------------
-# 2. Local Notes, Draft Documentation & Scratch Files
+# 2. Local AI Coordination & Agent Instruction Files (INTERNAL ONLY)
+# ------------------------------------------------------------------------------
+AGENTS.md
+GEMINI.md
+CLAUDE.md
+*.agent.md
+*.agent
+*.claude.*
+*.prompt
+*.prompt.md
+.freebuff/
+.copilot/
+.cursor/
+
+# ------------------------------------------------------------------------------
+# 3. Local Notes, Drafts, Scratch Scripts & Internal Reports
 # ------------------------------------------------------------------------------
 scratch/
 drafts/
-*.draft.md
-*.scratch.*
 notes/
 local/
+*.draft.md
+*.scratch.*
+reports/*.md
+docs/*DEFENSE*
+docs/*FLASHCARDS*
+docs/*CHEATSHEET*
+docs/*MASTER_INSPECTION*
+docs/*COORDINATOR*
 
 # ------------------------------------------------------------------------------
-# 3. Python & Virtual Environments
+# 4. Presentation Decks, Recordings & Loose Screenshots
+# ------------------------------------------------------------------------------
+ppt/
+demo_video/
+project_ss/
+*.pptx
+*.ppt
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.srt
+demo/sample_output/
+
+# ------------------------------------------------------------------------------
+# 5. Python & Virtual Environments
 # ------------------------------------------------------------------------------
 .venv/
 venv/
@@ -75,7 +111,7 @@ htmlcov/
 */.ipynb_checkpoints/*
 
 # ------------------------------------------------------------------------------
-# 4. Node.js & Frontend Build Artifacts
+# 6. Node.js & Frontend Build Artifacts
 # ------------------------------------------------------------------------------
 node_modules/
 frontend/node_modules/
@@ -94,16 +130,27 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # ------------------------------------------------------------------------------
-# 5. SQLite Runtime Journals & Temporary Cache
+# 7. SQLite Databases, Journals & Runtime Telemetry
 # ------------------------------------------------------------------------------
+*.db
 *.db-shm
 *.db-wal
+*.sqlite
+*.sqlite3
+data/live_ais.db
 data/processed_scenes.db
 data/cache/custom_uploads/
+data/cache/edge_profile/
 data/cache/analyst_feedback_ledger.jsonl
 
 # ------------------------------------------------------------------------------
-# 6. Heavy Data & Raw Satellite Imagery
+# 8. Generated Export Artifacts & Reports
+# ------------------------------------------------------------------------------
+data/cache/reports/
+*.pdf
+
+# ------------------------------------------------------------------------------
+# 9. Heavy Satellite Imagery, NetCDFs & Raw Datasets
 # ------------------------------------------------------------------------------
 data/raw/
 data/processed/
@@ -129,7 +176,7 @@ data/cache/forcing/*.nc4
 *.rar
 
 # ------------------------------------------------------------------------------
-# 7. Machine Learning Checkpoints (>80MB)
+# 10. Machine Learning Checkpoints (>80MB)
 # ------------------------------------------------------------------------------
 *.pth
 *.pt
@@ -141,7 +188,7 @@ checkpoints/
 checkpoints_archive/
 
 # ------------------------------------------------------------------------------
-# 8. Screenshots, Visual Artifacts & Temporary Files
+# 11. Screenshots, Temporary Files & Static Assets
 # ------------------------------------------------------------------------------
 *.png
 *.jpg
@@ -150,7 +197,6 @@ checkpoints_archive/
 !frontend/public/**/*.jpg
 .backup/
 backup/
-demo/sample_output/
 *.tmp
 *.temp
 *.bak
@@ -158,7 +204,7 @@ demo/sample_output/
 *.swo
 
 # ------------------------------------------------------------------------------
-# 9. Operating System & IDE Files
+# 12. Operating System & IDE Files
 # ------------------------------------------------------------------------------
 .DS_Store
 .DS_Store?

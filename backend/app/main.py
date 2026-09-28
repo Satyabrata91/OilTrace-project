@@ -11,6 +11,7 @@ Modular FastAPI Orchestration Service for Marine Oil Spill Detection & Attributi
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -35,6 +36,7 @@ async def lifespan(app: FastAPI):
     Initializes heavyweight neural networks (OilSpillDetector) once at startup.
     """
     logger.info("Initializing OilTrace Pipeline Engines (v2.4.1 Production)...")
+    app.state.detector_lock = asyncio.Lock()
     try:
         from .db import ensure_db_wal
         ensure_db_wal(_PROJECT_ROOT / "data" / "live_ais.db")
@@ -53,9 +55,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="OilTrace Forensics Backend (SIH26143)",
+    title="OilTrace Forensics & Maritime Attribution Engine",
     version="2.4.1",
-    description="Maritime oil spill detection, ocean drift hindcasting, and dark-vessel attribution.",
+    description="Satellite SAR oil spill detection, hydrodynamic drift hindcasting, and dark-vessel attribution platform.",
     lifespan=lifespan,
 )
 
@@ -86,8 +88,8 @@ async def health() -> dict:
     cache_dir = _PROJECT_ROOT / "data" / "cache"
     return {
         "status": "ok",
-        "system": "OilTrace SIH26143 Forensics Backend",
-        "version": "2.4.1-defense",
+        "system": "OilTrace Marine Forensics & Attribution Engine",
+        "version": "2.4.1",
         "subsystems": {
             "detection_available": getattr(app.state, "detector", None) is not None,
             "drift_available": True,

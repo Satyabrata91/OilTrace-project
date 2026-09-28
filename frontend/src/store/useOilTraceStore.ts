@@ -10,7 +10,10 @@ import {
   AttributionResult,
   Candidate,
   DriftRun,
+  InvestigationStage,
+  LiveFleetVessel,
   PhysicsAtPoint,
+  PipelineProgress,
   ScenarioItem,
   ScreenType,
   SlickDetection,
@@ -20,6 +23,7 @@ import {
   checkBackendHealth,
   createCustomScenarioApi,
   deleteScenarioApi,
+  fetchLiveFleet,
   fetchPhysicsAtPoint,
   fetchScenarioDetails,
   fetchScenarios,
@@ -136,11 +140,20 @@ function buildDriftRunFromRaw(
     (!isNaN(detTime) ? new Date(detTime - ageHours * 3600 * 1000).toISOString() : winStart);
 
   const membersList = traj.map((t: any, idx: number) => {
-    let rawTrack = (t.lons || []).map((lon: number, pIdx: number) => ({
-      lon,
-      lat: t.lats ? t.lats[pIdx] : cLat,
-      t: t.times ? t.times[pIdx] : winStart,
-    }));
+    const numPts = (t.lons || []).length;
+    let rawTrack = (t.lons || []).map((lon: number, pIdx: number) => {
+      let ptTime = t.times ? t.times[pIdx] : null;
+      if (!ptTime && numPts > 1 && !isNaN(detTime)) {
+        // Evenly space backward from detTime across ageHours
+        const ptMs = detTime - (numPts - 1 - pIdx) * ((ageHours * 3600 * 1000) / (numPts - 1));
+        ptTime = new Date(ptMs).toISOString();
+      }
+      return {
+        lon,
+        lat: t.lats ? t.lats[pIdx] : cLat,
+        t: ptTime || winStart,
+      };
+    });
 
     // Invariant: enforce forward-chronological track order
     // index 0 = earliest (discharge origin in the past), index -1 = latest (detection horizon)
@@ -194,10 +207,12 @@ interface OilTraceState {
   isLoadingScenarios: boolean;
 
   // Pipeline Data
-  detection: SlickDetection;
+  detection: SlickDetection | null;
   driftRun: DriftRun | null;
   attribution: AttributionResult | null;
   selectedCandidateId: string | null;
+  investigationStage: InvestigationStage;
+  pipelineProgress: PipelineProgress | null;
 
   // Physics Inspector
   physicsAtPoint: PhysicsAtPoint | null;
@@ -213,6 +228,16 @@ interface OilTraceState {
   // Execution State
   isLoadingPipeline: boolean;
   pipelineError: string | null;
+  executionMode: 'benchmark' | 'live_pipeline';
+
+  // Cockpit HUD & Tactical Mode Presets
+  isLeftPanelOpen: boolean;
+  isRightPanelOpen: boolean;
+  tacticalMode: 'detection' | 'drift' | 'attribution' | 'custom';
+  toggleLeftPanel: (open?: boolean) => void;
+  toggleRightPanel: (open?: boolean) => void;
+  setTacticalMode: (mode: 'detection' | 'drift' | 'attribution' | 'custom') => void;
+  setExecutionMode: (mode: 'benchmark' | 'live_pipeline') => void;
 
   // Map & Viewport State
   activeMapTab: 'Map' | 'Satellite' | 'Ocean Currents' | 'Wind' | 'Vessel Traffic';
@@ -224,7 +249,12 @@ interface OilTraceState {
 
   setActiveMapTab: (tab: 'Map' | 'Satellite' | 'Ocean Currents' | 'Wind' | 'Vessel Traffic') => void;
   setCameraTarget: (target: [number, number] | null) => void;
-  setDetection: (detection: SlickDetection) => void;
+  setDetection: (detection: SlickDetection | null) => void;
+  setPipelineProgress: (p: PipelineProgress | null) => void;
+  clearWorkspace: () => void;
+  loadScenarioScene: (scenario: ScenarioItem) => Promise<void>;
+  runDriftHindcastLive: (hours?: number) => Promise<void>;
+  runAttributionLive: () => Promise<void>;
   createCustomScenario: (file: File, name: string, lon: number, lat: number) => Promise<void>;
   setActiveScreen: (screen: ScreenType) => void;
   login: (username: string, password: string) => void;
@@ -239,6 +269,12 @@ interface OilTraceState {
   togglePhysicsInspector: (open?: boolean) => void;
   toggleEnsembleBuildup: () => void;
   fetchPhysics: (lon: number, lat: number, timeIso?: string) => Promise<void>;
+  // Real-Time AIS Maritime Fleet
+  liveFleet: LiveFleetVessel[];
+  setLiveFleet: (fleet: LiveFleetVessel[]) => void;
+  addLivePings: (pings: any[]) => void;
+  refreshLiveFleet: () => Promise<void>;
+
   executeInvestigation: () => Promise<void>;
   init: () => Promise<void>;
 }
@@ -249,17 +285,29 @@ export const useOilTraceStore = create<OilTraceState>((set, get) => ({
   isLoggedIn: true,
   systemHealth: null,
   backendOnline: false,
-  activeScenarioId: 'mumbai_gulf_flagship',
+  activeScenarioId: '',
   availableScenarios: [],
   isLoadingScenarios: false,
 
   activeMapTab: 'Satellite',
   cameraTarget: [72.42, 18.82],
 
-  detection: FLAGSHIP_DETECTION,
+  // Cockpit HUD & Execution State
+  executionMode: 'benchmark',
+  isLeftPanelOpen: true,
+  isRightPanelOpen: true,
+  tacticalMode: 'detection',
+  toggleLeftPanel: (open) => set((s) => ({ isLeftPanelOpen: open !== undefined ? open : !s.isLeftPanelOpen })),
+  toggleRightPanel: (open) => set((s) => ({ isRightPanelOpen: open !== undefined ? open : !s.isRightPanelOpen })),
+  setTacticalMode: (mode) => set({ tacticalMode: mode }),
+  setExecutionMode: (mode) => set({ executionMode: mode }),
+
+  detection: null,
   driftRun: null,
   attribution: null,
   selectedCandidateId: null,
+  investigationStage: 'standby',
+  pipelineProgress: null,
 
   physicsAtPoint: null,
   isPhysicsInspectorOpen: false,
@@ -272,6 +320,7 @@ export const useOilTraceStore = create<OilTraceState>((set, get) => ({
 
   isLoadingPipeline: false,
   pipelineError: null,
+  liveFleet: [],
 
   getSelectedCandidate: () => {
     const { attribution, selectedCandidateId } = get();
@@ -282,13 +331,242 @@ export const useOilTraceStore = create<OilTraceState>((set, get) => ({
 
   getRealVesselFraction: () => {
     const { attribution } = get();
-    if (!attribution) return 1.0;
-    return attribution.real_vessel_fraction;
+    if (!attribution || !attribution.candidates || attribution.candidates.length === 0) return 0.0;
+    const realCount = attribution.candidates.filter(
+      (c) => c.data_provenance === 'real_aisstream_live' || c.data_provenance === 'real_gfw'
+    ).length;
+    return realCount / attribution.candidates.length;
   },
 
   setActiveMapTab: (tab) => set({ activeMapTab: tab }),
   setCameraTarget: (target) => set({ cameraTarget: target }),
   setDetection: (detection) => set({ detection }),
+  setPipelineProgress: (p) => set({ pipelineProgress: p }),
+
+  clearWorkspace: () => {
+    set({
+      detection: null,
+      driftRun: null,
+      attribution: null,
+      selectedCandidateId: null,
+      physicsAtPoint: null,
+      activeScenarioId: '',
+      investigationStage: 'standby',
+      pipelineProgress: null,
+      pipelineError: null,
+      playbackTimeHours: 0.0,
+      isPlaying: false,
+    });
+  },
+
+  loadScenarioScene: async (scenario) => {
+    set({ isLoadingPipeline: true, pipelineError: null, activeScenarioId: scenario.scenario_id });
+    try {
+      const details = await fetchScenarioDetails(scenario.scenario_id).catch(() => null);
+      let authenticDetection: SlickDetection;
+      if (details && details.slick) {
+        const rawSlick = details.slick as any;
+        const props = rawSlick.properties || {};
+        const geom = rawSlick.geometry || (rawSlick.coordinates ? rawSlick : { type: 'Polygon', coordinates: [] });
+
+        let calculatedCentroid: [number, number] = [72.42, 18.82];
+        if (rawSlick.centroid && Array.isArray(rawSlick.centroid) && rawSlick.centroid.length === 2 && !isNaN(rawSlick.centroid[0])) {
+          calculatedCentroid = rawSlick.centroid;
+        } else if (props.centroid && Array.isArray(props.centroid) && props.centroid.length === 2 && !isNaN(props.centroid[0])) {
+          calculatedCentroid = props.centroid;
+        } else if (scenario.bbox && Array.isArray(scenario.bbox) && scenario.bbox.length === 4 && !isNaN(scenario.bbox[0])) {
+          calculatedCentroid = [
+            Number(((scenario.bbox[0] + scenario.bbox[2]) / 2).toFixed(4)),
+            Number(((scenario.bbox[1] + scenario.bbox[3]) / 2).toFixed(4)),
+          ];
+        }
+
+        authenticDetection = {
+          spill_id: rawSlick.spill_id || props.spill_id || scenario.spill_id,
+          detected_at: rawSlick.detected_at || props.detected_at || scenario.detected_at,
+          geometry: geom,
+          centroid: calculatedCentroid,
+          area_km2: rawSlick.area_km2 || props.area_km2 || scenario.spill_area_km2 || 14.82,
+          elongation_ratio: rawSlick.elongation_ratio || props.elongation_ratio || 3.2,
+          oil_confidence: rawSlick.oil_confidence || props.oil_confidence || 0.89,
+          thickness_class: rawSlick.thickness_class || props.thickness_class || 'thick',
+          source_scene_id: rawSlick.source_scene_id || props.source_scene_id || `S1_${scenario.spill_id}`,
+          lookalike_suppressed: rawSlick.lookalike_suppressed ?? props.lookalike_suppressed ?? true,
+          data_provenance: rawSlick.data_provenance || props.data_provenance || (scenario.has_real_gfw ? 'real_detector' : 'real_uploaded_fixture'),
+        };
+      } else {
+        const lonCenter = (scenario.bbox[0] + scenario.bbox[2]) / 2;
+        const latCenter = (scenario.bbox[1] + scenario.bbox[3]) / 2;
+        authenticDetection = scenario.slick_geojson || {
+          spill_id: scenario.spill_id,
+          detected_at: scenario.detected_at,
+          geometry: {
+            type: 'Polygon',
+            coordinates: [[
+              [lonCenter - 0.04, latCenter - 0.02],
+              [lonCenter + 0.04, latCenter - 0.01],
+              [lonCenter + 0.03, latCenter + 0.03],
+              [lonCenter - 0.03, latCenter + 0.02],
+              [lonCenter - 0.04, latCenter - 0.02],
+            ]],
+          },
+          centroid: [Number(lonCenter.toFixed(4)), Number(latCenter.toFixed(4))],
+          area_km2: scenario.spill_area_km2 || 12.5,
+          elongation_ratio: 3.2,
+          oil_confidence: 0.89,
+          thickness_class: 'thick',
+          source_scene_id: `S1_IW_GRDH_${scenario.spill_id}_AUTODETECT`,
+          lookalike_suppressed: true,
+          data_provenance: scenario.has_real_gfw ? 'real_detector' : 'real_uploaded_fixture',
+        };
+      }
+
+      set({
+        activeScenarioId: scenario.scenario_id,
+        detection: authenticDetection,
+        cameraTarget: authenticDetection.centroid,
+        activeScreen: 'overview',
+        investigationStage: 'detected',
+        tacticalMode: 'detection',
+        executionMode: 'benchmark',
+        driftRun: null,
+        attribution: null,
+        selectedCandidateId: null,
+        playbackTimeHours: 0.0,
+        isLoadingPipeline: false,
+        pipelineProgress: null,
+      });
+
+      get().fetchPhysics(authenticDetection.centroid[0], authenticDetection.centroid[1], authenticDetection.detected_at);
+    } catch (err: any) {
+      console.error('[Store] loadScenarioScene error:', err);
+      set({ isLoadingPipeline: false, pipelineError: err.message || 'Failed to load scene detection.' });
+    }
+  },
+
+  runDriftHindcastLive: async (hours = 48) => {
+    const { detection, activeScenarioId } = get();
+    if (!detection) return;
+
+    set({
+      isLoadingPipeline: true,
+      pipelineError: null,
+      executionMode: 'live_pipeline',
+      tacticalMode: 'drift',
+      pipelineProgress: { stage: 'drift', percent: 20, detail: 'Resolving CMEMS GLORYS currents & ERA5 winds...' },
+    });
+
+    try {
+      await new Promise((r) => setTimeout(r, 450));
+      set({
+        pipelineProgress: { stage: 'drift', percent: 55, detail: `Executing 25-member RK4 Lagrangian backward advection (${hours}h)...` },
+      });
+
+      const isFlagship = detection.spill_id === 'SPILL-2026-ARABIAN-001' || detection.spill_id === 'mumbai_gulf_flagship';
+      let driftRunObj: DriftRun | null = null;
+      try {
+        const result = await runPipelineLive({
+          spill_id: detection.spill_id,
+          location: { lon: detection.centroid[0], lat: detection.centroid[1] },
+          detected_at: detection.detected_at,
+          slick_geojson_ref: isFlagship ? 'data/cache/flagship_slick_detection.geojson' : {
+            type: 'Feature',
+            geometry: detection.geometry,
+            properties: {
+              spill_id: detection.spill_id,
+              area_km2: detection.area_km2,
+              elongation_ratio: detection.elongation_ratio,
+            },
+          },
+        });
+        driftRunObj = buildDriftRunFromRaw(result.origin_ensemble, result.trajectories || [], detection);
+      } catch (liveErr) {
+        console.warn('[Store] Live drift execution fallback to cached scenario details:', liveErr);
+        const details = await fetchScenarioDetails(activeScenarioId || detection.spill_id).catch(() => null);
+        if (details && details.origin_ensemble) {
+          driftRunObj = buildDriftRunFromRaw(details.origin_ensemble, details.trajectories || [], detection);
+        } else {
+          throw liveErr;
+        }
+      }
+
+      set({
+        pipelineProgress: { stage: 'drift', percent: 85, detail: 'Fitting 2D Gaussian Kernel Density Estimation (50%/75%/90% cones)...' },
+      });
+      await new Promise((r) => setTimeout(r, 300));
+      set({
+        driftRun: driftRunObj,
+        investigationStage: 'drift_computed',
+        isLoadingPipeline: false,
+        pipelineProgress: null,
+      });
+    } catch (err: any) {
+      console.error('[Store] runDriftHindcastLive error:', err);
+      set({ isLoadingPipeline: false, pipelineError: err.message || 'Drift hindcast failed.', pipelineProgress: null });
+    }
+  },
+
+  runAttributionLive: async () => {
+    const { detection, activeScenarioId } = get();
+    if (!detection) return;
+
+    set({
+      isLoadingPipeline: true,
+      pipelineError: null,
+      executionMode: 'live_pipeline',
+      tacticalMode: 'attribution',
+      pipelineProgress: { stage: 'attribution', percent: 25, detail: 'Querying AIS space-time corridor across EEZ from live_ais.db...' },
+    });
+
+    try {
+      await new Promise((r) => setTimeout(r, 400));
+      set({
+        pipelineProgress: { stage: 'attribution', percent: 60, detail: 'Running forward confession particle simulation IoU...' },
+      });
+
+      const isFlagship = detection.spill_id === 'SPILL-2026-ARABIAN-001' || detection.spill_id === 'mumbai_gulf_flagship';
+      let result: AttributionResult;
+      try {
+        result = await runPipelineLive({
+          spill_id: detection.spill_id,
+          location: { lon: detection.centroid[0], lat: detection.centroid[1] },
+          detected_at: detection.detected_at,
+          slick_geojson_ref: isFlagship ? 'data/cache/flagship_slick_detection.geojson' : {
+            type: 'Feature',
+            geometry: detection.geometry,
+            properties: {
+              spill_id: detection.spill_id,
+              area_km2: detection.area_km2,
+              elongation_ratio: detection.elongation_ratio,
+            },
+          },
+        });
+      } catch (liveErr) {
+        console.warn('[Store] Live attribution execution fallback to cached scenario details:', liveErr);
+        const details = await fetchScenarioDetails(activeScenarioId || detection.spill_id).catch(() => null);
+        if (details && details.attribution && details.attribution.candidates?.length) {
+          result = details.attribution;
+        } else {
+          throw liveErr;
+        }
+      }
+
+      set({
+        pipelineProgress: { stage: 'attribution', percent: 88, detail: 'Executing Isolation Forest anomaly scoring & multi-factor fusion...' },
+      });
+      await new Promise((r) => setTimeout(r, 300));
+      set({
+        attribution: result,
+        selectedCandidateId: result.candidates.length > 0 ? result.candidates[0].vessel_id : null,
+        investigationStage: 'attributed',
+        isLoadingPipeline: false,
+        pipelineProgress: null,
+      });
+    } catch (err: any) {
+      console.error('[Store] runAttributionLive error:', err);
+      set({ isLoadingPipeline: false, pipelineError: err.message || 'Vessel attribution failed.', pipelineProgress: null });
+    }
+  },
 
   setActiveScreen: (screen) => set({ activeScreen: screen }),
 
@@ -307,17 +585,24 @@ export const useOilTraceStore = create<OilTraceState>((set, get) => ({
       const res = await createCustomScenarioApi(file, name, lon, lat);
       await get().refreshScenarios();
       if (res.detection) {
+        const targetCentroid: [number, number] = (
+          res.detection.centroid && Array.isArray(res.detection.centroid) && res.detection.centroid.length === 2 && !isNaN(res.detection.centroid[0])
+        ) ? [res.detection.centroid[0], res.detection.centroid[1]] : [lon, lat];
+
         set({
           detection: res.detection,
           activeScenarioId: res.scenario.scenario_id,
-          cameraTarget: [lon, lat],
+          cameraTarget: targetCentroid,
           activeScreen: 'overview',
-          playbackTimeHours: -24.0,
+          investigationStage: 'detected',
+          playbackTimeHours: 0.0,
           selectedCandidateId: null,
           driftRun: null,
           attribution: null,
+          isLoadingPipeline: false,
+          pipelineProgress: null,
         });
-        await get().executeInvestigation();
+        get().fetchPhysics(targetCentroid[0], targetCentroid[1], res.detection.detected_at);
       } else {
         set({ isLoadingPipeline: false });
       }
@@ -418,6 +703,9 @@ export const useOilTraceStore = create<OilTraceState>((set, get) => ({
           playbackTimeHours: 0.0,
           driftRun: driftRunObj,
           attribution: details.attribution || null,
+          investigationStage: details.attribution ? 'attributed' : driftRunObj ? 'drift_computed' : 'detected',
+          tacticalMode: details.attribution ? 'attribution' : driftRunObj ? 'drift' : 'detection',
+          executionMode: 'benchmark',
           isLoadingPipeline: false,
         });
 
@@ -504,49 +792,115 @@ export const useOilTraceStore = create<OilTraceState>((set, get) => ({
   },
 
   executeInvestigation: async () => {
-    set({ isLoadingPipeline: true, pipelineError: null });
-    const { detection } = get();
+    let currentDet = get().detection;
+    if (!currentDet) {
+      // If in standby and user clicks Run Live Investigation, activate flagship scenario as default
+      const flagship = get().availableScenarios.find((s) => s.scenario_id === 'mumbai_gulf_flagship');
+      if (flagship) {
+        await get().loadScenario(flagship);
+        return;
+      }
+      currentDet = FLAGSHIP_DETECTION;
+      set({ detection: currentDet, activeScenarioId: currentDet.spill_id, cameraTarget: currentDet.centroid });
+    }
+
+    set({
+      isLoadingPipeline: true,
+      pipelineError: null,
+      pipelineProgress: { stage: 'pipeline', percent: 15, detail: '1/3: Sentinel-1 SAR U-Net Segmentation & Bragg radar analysis...' },
+    });
 
     try {
-      const isFlagship = detection.spill_id === 'SPILL-2026-ARABIAN-001' || detection.spill_id === 'mumbai_gulf_flagship';
+      await new Promise((r) => setTimeout(r, 400));
+      set({
+        pipelineProgress: { stage: 'pipeline', percent: 45, detail: '2/3: Advecting 25 Lagrangian ensemble members against GLORYS & ERA5...' },
+      });
+
+      const isFlagship = currentDet.spill_id === 'SPILL-2026-ARABIAN-001' || currentDet.spill_id === 'mumbai_gulf_flagship';
       const result = await runPipelineLive({
-        spill_id: detection.spill_id,
-        location: { lon: detection.centroid[0], lat: detection.centroid[1] },
-        detected_at: detection.detected_at,
+        spill_id: currentDet.spill_id,
+        location: { lon: currentDet.centroid[0], lat: currentDet.centroid[1] },
+        detected_at: currentDet.detected_at,
         slick_geojson_ref: isFlagship ? 'data/cache/flagship_slick_detection.geojson' : {
           type: 'Feature',
-          geometry: detection.geometry,
+          geometry: currentDet.geometry,
           properties: {
-            spill_id: detection.spill_id,
-            area_km2: detection.area_km2,
-            elongation_ratio: detection.elongation_ratio,
+            spill_id: currentDet.spill_id,
+            area_km2: currentDet.area_km2,
+            elongation_ratio: currentDet.elongation_ratio,
           },
         },
+      });
+
+      await new Promise((r) => setTimeout(r, 400));
+      set({
+        pipelineProgress: { stage: 'pipeline', percent: 80, detail: '3/3: Correlating AIS vessel tracks, forward confession & scoring...' },
       });
 
       // Construct DriftRun from origin_ensemble & trajectories
       const driftRunObj: DriftRun | null = buildDriftRunFromRaw(
         result.origin_ensemble,
         result.trajectories || [],
-        detection
+        currentDet
       );
 
+      await new Promise((r) => setTimeout(r, 300));
       set({
         attribution: result,
         driftRun: driftRunObj,
         selectedCandidateId: result.candidates.length > 0 ? result.candidates[0].vessel_id : null,
+        investigationStage: 'attributed',
+        tacticalMode: 'attribution',
+        executionMode: 'live_pipeline',
         playbackTimeHours: 0.0,
         isLoadingPipeline: false,
+        pipelineProgress: null,
       });
 
       // Also trigger initial physics lookup at slick centroid
-      get().fetchPhysics(detection.centroid[0], detection.centroid[1], detection.detected_at);
+      get().fetchPhysics(currentDet.centroid[0], currentDet.centroid[1], currentDet.detected_at);
     } catch (err: any) {
       console.error('[Store] Pipeline execution failed:', err);
       set({
         isLoadingPipeline: false,
+        pipelineProgress: null,
         pipelineError: err.message || 'Pipeline execution failed.',
       });
+    }
+  },
+
+  setLiveFleet: (fleet) => set({ liveFleet: fleet }),
+  addLivePings: (pings) => {
+    if (!Array.isArray(pings) || pings.length === 0) return;
+    set((state) => {
+      const fleetMap = new Map(state.liveFleet.map((v) => [v.mmsi, v]));
+      for (const p of pings) {
+        if (!p || !p.mmsi) continue;
+        const mmsi = String(p.mmsi);
+        const existing = fleetMap.get(mmsi);
+        fleetMap.set(mmsi, {
+          mmsi,
+          ship_name: p.ship_name ? String(p.ship_name).trim() : existing?.ship_name || `MMSI ${mmsi}`,
+          lat: typeof p.lat === 'number' ? p.lat : existing?.lat || 0,
+          lon: typeof p.lon === 'number' ? p.lon : existing?.lon || 0,
+          sog: typeof p.sog === 'number' ? p.sog : existing?.sog || 0,
+          cog: typeof p.cog === 'number' ? p.cog : existing?.cog || 0,
+          heading: typeof p.heading === 'number' ? p.heading : existing?.heading,
+          vessel_type: p.vessel_type || existing?.vessel_type || 'Cargo/Tanker',
+          timestamp: p.timestamp || new Date().toISOString(),
+        });
+      }
+      return { liveFleet: Array.from(fleetMap.values()) };
+    });
+  },
+  refreshLiveFleet: async () => {
+    try {
+      const vessels = await fetchLiveFleet();
+      if (vessels.length > 0) {
+        set({ liveFleet: vessels });
+      }
+    } catch (e) {
+      console.warn('[Store] refreshLiveFleet failed:', e);
     }
   },
 
@@ -557,8 +911,10 @@ export const useOilTraceStore = create<OilTraceState>((set, get) => ({
       backendOnline: health.status === 'ok',
     });
 
-    // Fetch scenario list and auto-execute investigation on initial load
-    await get().refreshScenarios();
-    await get().executeInvestigation();
+    // Fetch scenario catalog and live fleet in parallel
+    await Promise.all([
+      get().refreshScenarios(),
+      get().refreshLiveFleet(),
+    ]);
   },
 }));

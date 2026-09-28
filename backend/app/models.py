@@ -44,6 +44,20 @@ class PipelineRunRequest(BaseModel):
 
 class DetectionPredictRequest(BaseModel):
     image_path: str = Field(..., description="Path to raw Sentinel-1 SAR TIFF image on disk.")
+    center_lonlat: Optional[List[float]] = Field(None, description="Optional [lon, lat] scene center anchor.")
+    geo_bounds: Optional[List[float]] = Field(None, description="Optional [min_lon, min_lat, max_lon, max_lat] bounding box.")
+    spill_id: Optional[str] = Field(None, description="Optional custom spill identifier.")
+    detected_at: Optional[str] = Field(None, description="Optional ISO8601 UTC timestamp.")
+    wind_speed_ms: Optional[float] = Field(None, description="Optional wind speed in m/s for Bragg wind gating.")
+
+
+class DetectionPredictResponse(BaseModel):
+    has_oil: bool
+    oil_confidence: float
+    stage1_confidence: float
+    execution_time_seconds: float
+    geojson: Optional[Dict[str, Any]] = None
+    prob_map_summary: Optional[Dict[str, Any]] = None
 
 
 # ---------------------------------------------------------------------------
@@ -66,6 +80,16 @@ class SlickDetection(BaseModel):
     source_scene_id: str
     lookalike_suppressed: bool
     data_provenance: DetectionProvenance
+
+    # Publication-Grade Extended Telemetry (Optional)
+    principal_axis_deg: Optional[float] = None
+    damping_index_db: Optional[float] = None
+    polarization_ratio_db: Optional[float] = None
+    lookalike_diagnostic: Optional[Dict[str, Any]] = None
+    confidence_bands: Optional[Dict[str, Any]] = None
+    transect: Optional[Dict[str, Any]] = None
+    radar_metrics: Optional[Dict[str, Any]] = None
+    stage1_confidence: Optional[float] = None
 
     @model_validator(mode="before")
     @classmethod

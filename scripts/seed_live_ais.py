@@ -1,5 +1,5 @@
 """
-scripts/seed_live_ais.py — SIH26143
+scripts/seed_live_ais.py — AIS Database Seeding Utility
 Seeds data/live_ais.db with realistic AIS position reports for Mumbai-Gulf and
 Arabian Sea vessels so the live WebSocket radar (/ws/live-ais) broadcasts active
 vessel telemetry to the frontend.
@@ -42,11 +42,11 @@ def main():
 
     # Collect vessels from scenarios
     vessels = [
-        {"mmsi": "419001415", "name": "TRIDENT II (SUSPECT VLCC)", "lon": 72.35, "lat": 18.75, "sog": 6.4, "cog": 42.0},
+        {"mmsi": "419001415", "name": "TRIDENT II", "lon": 72.35, "lat": 18.75, "sog": 6.4, "cog": 42.0},
         {"mmsi": "419702000", "name": "KAVERI STAR", "lon": 72.48, "lat": 18.90, "sog": 12.8, "cog": 180.0},
         {"mmsi": "419900753", "name": "BLUE MARLIN", "lon": 72.10, "lat": 18.60, "sog": 14.2, "cog": 135.0},
         {"mmsi": "636022539", "name": "PACIFIC PIONEER", "lon": 71.95, "lat": 18.45, "sog": 16.0, "cog": 290.0},
-        {"mmsi": "636018911", "name": "AL JABAL (VLCC)", "lon": 69.45, "lat": 22.38, "sog": 5.8, "cog": 65.0},
+        {"mmsi": "636018911", "name": "AL JABAL", "lon": 69.45, "lat": 22.38, "sog": 5.8, "cog": 65.0},
         {"mmsi": "538007122", "name": "PACIFIC VOYAGER", "lon": 69.55, "lat": 22.42, "sog": 11.5, "cog": 80.0},
         {"mmsi": "477123456", "name": "STAR SHENZHEN", "lon": 73.45, "lat": 15.48, "sog": 7.2, "cog": 340.0},
         {"mmsi": "419001999", "name": "MORMUGAO EXPLORER", "lon": 73.55, "lat": 15.52, "sog": 10.4, "cog": 160.0},

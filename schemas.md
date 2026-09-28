@@ -1,6 +1,6 @@
 # OilTrace — Canonical Data Contract v2 (schemas.md)
 
-**Status:** v2.0 — Canonical Single Source of Truth for Project OilTrace (SIH26143 — NTRO Problem Statement).  
+**Status:** v2.0 — Canonical Single Source of Truth for Project OilTrace.  
 **Enforcement:** Verified across Python Pydantic models (`backend/app/models.py`) and TypeScript interfaces (`frontend/src/types/index.ts`, `contracts/schema.ts`) via `scripts/check_contract_sync.py`.
 
 ---

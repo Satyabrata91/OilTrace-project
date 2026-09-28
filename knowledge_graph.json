@@ -1,0 +1,509 @@
+{
+  "version": "2.0.0",
+  "project": "OilTrace (SIH26143)",
+  "last_updated": "2026-09-16",
+  "meta": {
+    "title": "OilTrace Hierarchical Knowledge Graph",
+    "description": "Machine-queryable semantic graph mapping subsystems, key files, canonical data contracts, physical models, and architectural decisions."
+  },
+  "nodes": [
+    {
+      "id": "subsystem:detection",
+      "type": "subsystem",
+      "name": "SAR Detection",
+      "owner": "Claude / Research Team",
+      "summary": "Dual-pol Sentinel-1 SAR oil slick segmentation and lookalike discrimination."
+    },
+    {
+      "id": "subsystem:drift",
+      "type": "subsystem",
+      "name": "Drift Forensics",
+      "owner": "OpenDrift / Oceanographic Physics Engine",
+      "summary": "Backward-in-time 25-member ensemble simulation to reconstruct origin probability cones."
+    },
+    {
+      "id": "subsystem:attribution",
+      "type": "subsystem",
+      "name": "AIS Attribution",
+      "owner": "Forensic Machine Learning Pipeline",
+      "summary": "4D spatiotemporal ray-tracing, dark-vessel gap analysis, and Isolation Forest scoring."
+    },
+    {
+      "id": "subsystem:backend",
+      "type": "subsystem",
+      "name": "FastAPI Backend",
+      "owner": "Service Orchestrator",
+      "summary": "REST and SSE pipeline endpoints, scenarios API, and Admiralty PDF dossier generator."
+    },
+    {
+      "id": "subsystem:frontend",
+      "type": "subsystem",
+      "name": "Tactical HUD Frontend",
+      "owner": "Command Center Interface",
+      "summary": "Vite/React 18 tactical dashboard, 60fps Canvas streamlines, and physics telemetry."
+    },
+    {
+      "id": "contract:slick_detection",
+      "type": "contract",
+      "name": "slick_detection.geojson",
+      "path": "schemas.md#1-slick_detectiongeojson",
+      "summary": "Output of Detection; contains polygon geometry, centroid, area_km2, elongation_ratio, oil_confidence, and thickness_class."
+    },
+    {
+      "id": "contract:origin_ensemble",
+      "type": "contract",
+      "name": "origin_ensemble.json",
+      "path": "schemas.md#2-origin_ensemblejson",
+      "summary": "Output of Drift; contains p50/p75/p90 origin probability cones, ensemble tracks, and estimated onset time."
+    },
+    {
+      "id": "contract:attribution_result",
+      "type": "contract",
+      "name": "attribution_result.json",
+      "path": "schemas.md#3-attribution_resultjson",
+      "summary": "Output of Attribution; contains ranked candidates, suspicion scores, SHAP explanations, and dark vessel alerts."
+    },
+    {
+      "id": "contract:evidence_dossier",
+      "type": "contract",
+      "name": "EvidenceDossier",
+      "path": "schemas.md#4-evidencedossier--cryptographic-export",
+      "summary": "Court-admissible cryptographically signed package with SHA-256 payload checksum."
+    },
+    {
+      "id": "file:detection_postprocess",
+      "type": "file",
+      "path": "detection/postprocess.py",
+      "summary": "Geodesic polygonization, Sentinel-1 Level-1 calibration (sigma0 dB), and Bragg wind gate."
+    },
+    {
+      "id": "file:detection_detector",
+      "type": "file",
+      "path": "detection/detector.py",
+      "summary": "Inference runner for ResNet-34 + U-Net dual-pol SAR segmentation."
+    },
+    {
+      "id": "file:drift_ensemble",
+      "type": "file",
+      "path": "drift/backward_ensemble.py",
+      "summary": "25-member OpenDrift hindcast engine with Okubo diffusivity, Coriolis deflection, and KDE contouring."
+    },
+    {
+      "id": "file:drift_forward",
+      "type": "file",
+      "path": "drift/forward_simulation.py",
+      "summary": "Forward simulation validating suspect confessions via discrete Fréchet and IoU polygon metrics."
+    },
+    {
+      "id": "file:drift_weathering",
+      "type": "file",
+      "path": "drift/weathering.py",
+      "summary": "Mackay 3-phase evaporation/mousse kinetics and 5-bin Hinze droplet dynamics."
+    },
+    {
+      "id": "file:drift_metocean",
+      "type": "file",
+      "path": "drift/metocean_grid.py",
+      "summary": "CMEMS current and ERA5 wind interpolation, Monismith wave Stokes drift coupling."
+    },
+    {
+      "id": "file:drift_concurrency",
+      "type": "file",
+      "path": "drift/concurrency.py",
+      "summary": "Centralized GLOBAL_NETCDF_LOCK and LRU cache preventing Windows WinError 32 contention."
+    },
+    {
+      "id": "file:drift_tides",
+      "type": "file",
+      "path": "drift/tides.py",
+      "summary": "Shallow water 4-constituent (M2, S2, K1, O1) harmonic tidal current model."
+    },
+    {
+      "id": "file:drift_interpolator",
+      "type": "file",
+      "path": "drift/trajectory_interpolator.py",
+      "summary": "Shape-preserving monotonic PCHIP trajectory interpolator preventing land penetration."
+    },
+    {
+      "id": "file:attribution_scorer",
+      "type": "file",
+      "path": "attribution/scorer.py",
+      "summary": "Isolation Forest scorer combining 14 behavioral features with counterfactual SHAP explanations."
+    },
+    {
+      "id": "file:attribution_route",
+      "type": "file",
+      "path": "attribution/route_reconstruction.py",
+      "summary": "4D spatiotemporal CPA gate, dead-reckoning ray-tracer, and stationary rig filter."
+    },
+    {
+      "id": "file:attribution_gfw",
+      "type": "file",
+      "path": "attribution/gfw_client.py",
+      "summary": "Global Fishing Watch v2 API client for vessel registry and historic satellite AIS events."
+    },
+    {
+      "id": "file:attribution_aisstream",
+      "type": "file",
+      "path": "attribution/aisstream_client.py",
+      "summary": "Real-time WebSocket client ingesting live AISStream.io vessel broadcasts into SQLite."
+    },
+    {
+      "id": "file:backend_main",
+      "type": "file",
+      "path": "backend/app/main.py",
+      "summary": "FastAPI service entry point, CORS middleware, and router registration."
+    },
+    {
+      "id": "file:backend_models",
+      "type": "file",
+      "path": "backend/app/models.py",
+      "summary": "Pydantic v2 schemas reflecting schemas.md with strict field validation."
+    },
+    {
+      "id": "file:backend_router_pipeline",
+      "type": "file",
+      "path": "backend/app/routers/pipeline.py",
+      "summary": "Pipeline execution router: synchronous /pipeline/run and SSE streaming /pipeline/stream."
+    },
+    {
+      "id": "file:backend_router_scenarios",
+      "type": "file",
+      "path": "backend/app/routers/scenarios.py",
+      "summary": "Benchmark scenario provider querying data/live_ais.db and precomputed cache."
+    },
+    {
+      "id": "file:backend_reports",
+      "type": "file",
+      "path": "backend/app/reports/dossier.py",
+      "summary": "Admiralty Seizure PDF dossier generator with SHA-256 cryptographic payload sealing."
+    },
+    {
+      "id": "file:frontend_store",
+      "type": "file",
+      "path": "frontend/src/store/useOilTraceStore.ts",
+      "summary": "Zustand state store managing benchmark replay vs live pipeline execution states."
+    },
+    {
+      "id": "file:frontend_canvas_fluid",
+      "type": "file",
+      "path": "frontend/src/hooks/useFluidParticleLayer.ts",
+      "summary": "60fps HTML5 Canvas particle system rendering live ocean current streamlines."
+    },
+    {
+      "id": "file:frontend_physics_inspector",
+      "type": "file",
+      "path": "frontend/src/components/PhysicsInspector.tsx",
+      "summary": "Tactical telemetry HUD: Polar vector radar rose, Mackay weathering, Hinze droplet distribution."
+    },
+    {
+      "id": "file:frontend_leaderboard",
+      "type": "file",
+      "path": "frontend/src/components/SuspectLeaderboard.tsx",
+      "summary": "Attribution leaderboard rendering ranked candidates, SHAP traces, and dossier exports."
+    },
+    {
+      "id": "dataset:live_ais_db",
+      "type": "dataset",
+      "path": "data/live_ais.db",
+      "summary": "Local SQLite database containing 100,062 real AIS pings across 1,430 real vessels."
+    },
+    {
+      "id": "dataset:forcing_cache",
+      "type": "dataset",
+      "path": "data/cache/forcing/",
+      "summary": "Pre-downloaded CMEMS GLORYS12V1 ocean currents and ERA5 surface wind NetCDF files."
+    },
+    {
+      "id": "dataset:scenarios_cache",
+      "type": "dataset",
+      "path": "data/cache/scenarios/",
+      "summary": "9 canonical defense-grade benchmark scenarios with verified nested KDE probability cones."
+    },
+    {
+      "id": "physics:fay_inversion",
+      "type": "physics_model",
+      "name": "Fay Viscous Spreading Inversion",
+      "summary": "Inverts oil spreading regime to estimate spill age t_age from slick area and elongation."
+    },
+    {
+      "id": "physics:bragg_gate",
+      "type": "physics_model",
+      "name": "Scott & Alpers Bragg Capillary Gate",
+      "summary": "Validates SAR detections within 2.0 <= u10 <= 12.0 m/s wind window with -8.4 dB threshold."
+    },
+    {
+      "id": "physics:okubo_diffusivity",
+      "type": "physics_model",
+      "name": "Scale-Dependent Okubo Diffusivity",
+      "summary": "Kh(l) = 1.03e-4 * l^1.15 m^2/s dynamically scaled from ensemble horizontal spread."
+    },
+    {
+      "id": "physics:ekman_coriolis",
+      "type": "physics_model",
+      "name": "Ekman Leeway Coriolis Deflection",
+      "summary": "Deflects wind leeway clockwise in NH (theta = sign(lat) * max(8.0, 20.0 * exp(-0.04*u10)))."
+    },
+    {
+      "id": "physics:mackay_weathering",
+      "type": "physics_model",
+      "name": "Mackay 3-Phase Weathering Kinetics",
+      "summary": "Simulates evaporation, water-in-oil emulsification, wave dispersion, and dynamic viscosity."
+    },
+    {
+      "id": "physics:causal_cpa_gate",
+      "type": "forensic_gate",
+      "name": "4D Spatiotemporal CPA Exoneration Gate",
+      "summary": "Requires delta_d_CPA <= 3.0 km AND |delta_t_CPA| <= 1.5 h to eliminate proximate red herrings."
+    }
+  ],
+  "edges": [
+    {
+      "source": "subsystem:detection",
+      "target": "contract:slick_detection",
+      "relation": "produces",
+      "description": "Infers slick boundary polygon and radiometric confidence."
+    },
+    {
+      "source": "file:detection_postprocess",
+      "target": "contract:slick_detection",
+      "relation": "formats_and_validates",
+      "description": "Applies geodesic hole subtraction and schema formatting."
+    },
+    {
+      "source": "file:detection_postprocess",
+      "target": "physics:bragg_gate",
+      "relation": "evaluates",
+      "description": "Checks wind speed bounds and lookalike suppression."
+    },
+    {
+      "source": "contract:slick_detection",
+      "target": "subsystem:drift",
+      "relation": "consumed_by",
+      "description": "Seeds 25 backward-in-time ensemble particles."
+    },
+    {
+      "source": "subsystem:drift",
+      "target": "contract:origin_ensemble",
+      "relation": "produces",
+      "description": "Produces 50%, 75%, and 90% probability origin contours."
+    },
+    {
+      "source": "file:drift_ensemble",
+      "target": "dataset:forcing_cache",
+      "relation": "reads_via_lock",
+      "description": "Loads CMEMS/ERA5 NetCDF files via GLOBAL_NETCDF_LOCK."
+    },
+    {
+      "source": "file:drift_ensemble",
+      "target": "physics:okubo_diffusivity",
+      "relation": "implements",
+      "description": "Applies turbulent diffusion at each RK4 integration step."
+    },
+    {
+      "source": "file:drift_ensemble",
+      "target": "physics:ekman_coriolis",
+      "relation": "implements",
+      "description": "Deflects surface leeway vector by Coriolis turning angle."
+    },
+    {
+      "source": "file:drift_weathering",
+      "target": "physics:mackay_weathering",
+      "relation": "implements",
+      "description": "Calculates 48-hour chemical fate and 3D Hinze droplet rise."
+    },
+    {
+      "source": "file:drift_interpolator",
+      "target": "file:drift_ensemble",
+      "relation": "smooths_trajectories",
+      "description": "Applies monotonic PCHIP to prevent land overshoot."
+    },
+    {
+      "source": "contract:origin_ensemble",
+      "target": "subsystem:attribution",
+      "relation": "consumed_by",
+      "description": "Defines target search zone for vessel trajectory intersection."
+    },
+    {
+      "source": "file:attribution_route",
+      "target": "physics:causal_cpa_gate",
+      "relation": "enforces",
+      "description": "Exonerates proximate vessels outside the 4D causal window."
+    },
+    {
+      "source": "file:attribution_route",
+      "target": "dataset:live_ais_db",
+      "relation": "queries",
+      "description": "Extracts historical vessel pings and candidate trajectories."
+    },
+    {
+      "source": "file:attribution_scorer",
+      "target": "contract:attribution_result",
+      "relation": "produces",
+      "description": "Ranks suspects using 14-feature Isolation Forest and SHAP."
+    },
+    {
+      "source": "subsystem:backend",
+      "target": "file:backend_router_pipeline",
+      "relation": "orchestrates",
+      "description": "Runs complete detection-to-attribution sequence."
+    },
+    {
+      "source": "file:backend_router_pipeline",
+      "target": "file:backend_models",
+      "relation": "validates_with",
+      "description": "Ensures requests and responses conform to Pydantic schemas."
+    },
+    {
+      "source": "subsystem:backend",
+      "target": "file:backend_reports",
+      "relation": "delegates_to",
+      "description": "Generates SHA-256 cryptographically sealed Admiralty dossiers."
+    },
+    {
+      "source": "subsystem:frontend",
+      "target": "file:backend_router_pipeline",
+      "relation": "subscribes_to",
+      "description": "Streams progress and telemetry via SSE /pipeline/stream."
+    },
+    {
+      "source": "file:frontend_store",
+      "target": "contract:attribution_result",
+      "relation": "renders",
+      "description": "Distributes suspect rankings to Leaderboard and TacticalMap."
+    },
+    {
+      "source": "file:frontend_canvas_fluid",
+      "target": "dataset:forcing_cache",
+      "relation": "interpolates",
+      "description": "Renders living 60fps streamlines from metocean vector grid."
+    }
+  ],
+  "decisions": [
+    {
+      "adr_id": "ADR-001",
+      "title": "Immutable spill_id as Universal Relational Key",
+      "date": "2026-08-15",
+      "status": "Accepted",
+      "subsystem": "Contracts",
+      "affected_files": [
+        "schemas.md",
+        "contracts/schema.ts",
+        "backend/app/models.py",
+        "drift/pipeline.py",
+        "attribution/scorer.py"
+      ],
+      "summary": "Normalized spill_id across detection, drift, attribution, and cache to prevent key mismatch bugs."
+    },
+    {
+      "adr_id": "ADR-002",
+      "title": "Strict Data Provenance Honesty & Anti-Hallucination Gate",
+      "date": "2026-08-18",
+      "status": "Accepted",
+      "subsystem": "Attribution",
+      "affected_files": [
+        "schemas.md",
+        "attribution/scorer.py",
+        "backend/app/models.py",
+        "frontend/src/components/SuspectLeaderboard.tsx"
+      ],
+      "summary": "Mandatory data_provenance enum ('real_gfw' | 'real_aisstream_live' | 'synthetic_fallback')."
+    },
+    {
+      "adr_id": "ADR-003",
+      "title": "4D Spatiotemporal CPA & Causal Exoneration Gate",
+      "date": "2026-08-22",
+      "status": "Accepted",
+      "subsystem": "Attribution",
+      "affected_files": [
+        "attribution/route_reconstruction.py",
+        "attribution/scorer.py"
+      ],
+      "summary": "Dead-reckoning 4D CPA (delta_d <= 3km, |delta_t| <= 1.5h) with 0.25x penalty and exoneration notice."
+    },
+    {
+      "adr_id": "ADR-004",
+      "title": "Strict Nested Ordering of Drift Probability Contours",
+      "date": "2026-08-28",
+      "status": "Accepted",
+      "subsystem": "Drift",
+      "affected_files": [
+        "drift/backward_ensemble.py",
+        "data/cache/scenarios/*.json"
+      ],
+      "summary": "Guaranteed area ordering A(p50) < A(p75) < A(p90) to eliminate inverted contour geometry."
+    },
+    {
+      "adr_id": "ADR-005",
+      "title": "Scale-Dependent Okubo Diffusivity & Ekman Leeway Coriolis Deflection",
+      "date": "2026-09-02",
+      "status": "Accepted",
+      "subsystem": "Drift",
+      "affected_files": [
+        "drift/backward_ensemble.py",
+        "drift/forward_simulation.py",
+        "backend/app/routers/drift.py"
+      ],
+      "summary": "Dynamic eddy diffusion Kh(l) = 1.03e-4 * l^1.15 and wind leeway Coriolis turning angle."
+    },
+    {
+      "adr_id": "ADR-006",
+      "title": "3-Phase Mackay Weathering Kinetics & 3D Hinze Droplet Dynamics",
+      "date": "2026-09-05",
+      "status": "Accepted",
+      "subsystem": "Drift",
+      "affected_files": [
+        "drift/weathering.py",
+        "frontend/src/components/PhysicsInspector.tsx"
+      ],
+      "summary": "Mackay evaporation/emulsion model and 5 Hinze droplet size bins with Stokes buoyant rise."
+    },
+    {
+      "adr_id": "ADR-007",
+      "title": "NetCDF Global Lock (GLOBAL_NETCDF_LOCK) for Windows Concurrency",
+      "date": "2026-09-08",
+      "status": "Accepted",
+      "subsystem": "Drift",
+      "affected_files": [
+        "drift/concurrency.py",
+        "drift/metocean_grid.py"
+      ],
+      "summary": "Re-entrant lock preventing Windows [WinError 32] multi-threaded NetCDF file contention."
+    },
+    {
+      "adr_id": "ADR-008",
+      "title": "Shape-Preserving Monotonic PCHIP Trajectory Interpolation",
+      "date": "2026-09-10",
+      "status": "Accepted",
+      "subsystem": "Drift",
+      "affected_files": [
+        "drift/trajectory_interpolator.py"
+      ],
+      "summary": "Replaced cubic spline with PCHIP to eliminate Runge overshoot and artificial land penetration."
+    },
+    {
+      "adr_id": "ADR-009",
+      "title": "Separation of Benchmark Ground-Truth Replay vs Live Pipeline Simulation",
+      "date": "2026-09-12",
+      "status": "Accepted",
+      "subsystem": "Frontend",
+      "affected_files": [
+        "frontend/src/store/useOilTraceStore.ts",
+        "backend/app/routers/pipeline.py"
+      ],
+      "summary": "Eliminated cache trap by providing separate execution modes for benchmark replay vs live runs."
+    },
+    {
+      "adr_id": "ADR-010",
+      "title": "Sentinel-1 Radiometric Calibration & Scott & Alpers Wind Gate",
+      "date": "2026-09-14",
+      "status": "Accepted",
+      "subsystem": "Detection",
+      "affected_files": [
+        "detection/postprocess.py",
+        "detection/test_detection_edge_cases.py"
+      ],
+      "summary": "Automated sigma0 dB calibration and wind window filtering (2.0 to 12.0 m/s) with lookalike rejection."
+    }
+  ]
+}

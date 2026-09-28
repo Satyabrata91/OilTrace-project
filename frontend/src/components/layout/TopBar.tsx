@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useOilTraceStore } from '../../store/useOilTraceStore';
 import { Bell, Search, Waves, ChevronDown, RefreshCw, FileText } from 'lucide-react';
+import { isAdmiraltyEnabled } from '../../config/features';
 
 export const TopBar: React.FC<{ onDossierOpen?: () => void }> = ({ onDossierOpen }) => {
   const detection = useOilTraceStore((s) => s.detection);
@@ -14,6 +15,8 @@ export const TopBar: React.FC<{ onDossierOpen?: () => void }> = ({ onDossierOpen
   const setActiveScreen = useOilTraceStore((s) => s.setActiveScreen);
   const selectCandidate = useOilTraceStore((s) => s.selectCandidate);
   const setCameraTarget = useOilTraceStore((s) => s.setCameraTarget);
+  const clearWorkspace = useOilTraceStore((s) => s.clearWorkspace);
+  const investigationStage = useOilTraceStore((s) => s.investigationStage);
 
   const [utcTime, setUtcTime] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -63,6 +66,9 @@ export const TopBar: React.FC<{ onDossierOpen?: () => void }> = ({ onDossierOpen
             const data = JSON.parse(event.data);
             if (data.type === 'ais_batch' && typeof data.pings_count === 'number') {
               setLivePingsCount((prev) => prev + data.pings_count);
+              if (Array.isArray(data.pings) && data.pings.length > 0) {
+                useOilTraceStore.getState().addLivePings(data.pings);
+              }
             }
           } catch {
             // Ignore malformed messages without incrementing telemetry count
@@ -139,7 +145,9 @@ export const TopBar: React.FC<{ onDossierOpen?: () => void }> = ({ onDossierOpen
     }
   };
 
-  const activeScenarioName = availableScenarios.find((s) => s.scenario_id === activeScenarioId)?.name || 'Arabian Sea – Flagship';
+  const activeScenarioName = detection
+    ? (availableScenarios.find((s) => s.scenario_id === activeScenarioId)?.name || 'Active Incident Scene')
+    : 'Tactical Standby (Empty)';
 
   return (
     <header className="h-14 bg-[#070C14] border-b border-[#1E2C3F] px-4 flex items-center justify-between shrink-0 z-30 gap-4">
@@ -164,12 +172,22 @@ export const TopBar: React.FC<{ onDossierOpen?: () => void }> = ({ onDossierOpen
           className="hidden md:flex items-center space-x-2.5 bg-[#0D1522] border border-[#1E2C3F] hover:border-[#2DD4BF] px-3 py-1.5 text-xs font-mono transition-colors shrink-0 text-left rounded-sm group"
           title="Click to switch incident scenarios"
         >
-          <div className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] group-hover:animate-ping" />
+          <div className={`w-1.5 h-1.5 rounded-full ${detection ? 'bg-[#2DD4BF] group-hover:animate-ping' : 'bg-slate-500'}`} />
           <div>
             <div className="text-[8px] text-slate-500 uppercase tracking-wider font-semibold">ACTIVE SCENARIO</div>
-            <div className="text-slate-200 font-semibold truncate max-w-[220px] text-[11px]">{activeScenarioName}</div>
+            <div className="text-slate-200 font-semibold truncate max-w-[200px] text-[11px]">{activeScenarioName}</div>
           </div>
           <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#2DD4BF]" />
+        </button>
+
+        {/* Clear Workspace button */}
+        <button
+          onClick={clearWorkspace}
+          title="Reset workspace and return to clean tactical standby"
+          className="flex items-center space-x-1.5 bg-[#0D1522] border border-[#1E2C3F] hover:border-rose-500/60 hover:bg-rose-500/10 px-2.5 py-1.5 text-xs font-mono transition-colors shrink-0 rounded-sm group text-slate-400 hover:text-rose-300"
+        >
+          <RefreshCw className="w-3 h-3 group-hover:rotate-180 transition-transform duration-300" />
+          <span className="text-[10px] font-bold tracking-wider hidden xl:inline">CLEAR WORKSPACE</span>
         </button>
 
         {/* Search bar */}
@@ -218,6 +236,20 @@ export const TopBar: React.FC<{ onDossierOpen?: () => void }> = ({ onDossierOpen
             <span className="font-bold text-[#2DD4BF] tabular-nums text-xs">{realCount}/{totalCandidates || 1} REAL</span>
           </div>
 
+          {/* Investigation Stage */}
+          <div className="flex items-baseline space-x-1 pl-3">
+            <span className="text-slate-500 text-[10px] uppercase font-semibold">STAGE</span>
+            <span className={`font-bold tabular-nums text-xs ${
+              investigationStage === 'attributed' ? 'text-emerald-400' :
+              investigationStage === 'drift_computed' ? 'text-sky-400' :
+              investigationStage === 'detected' ? 'text-amber-400' : 'text-slate-400'
+            }`}>
+              {investigationStage === 'attributed' ? '3/3 ATTRIBUTED' :
+               investigationStage === 'drift_computed' ? '2/3 DRIFT READY' :
+               investigationStage === 'detected' ? '1/3 DETECTED' : 'STANDBY'}
+            </span>
+          </div>
+
           {/* Live pings */}
           {livePingsCount > 0 && (
             <div className="flex items-baseline space-x-1 pl-3">
@@ -240,9 +272,8 @@ export const TopBar: React.FC<{ onDossierOpen?: () => void }> = ({ onDossierOpen
           {utcTime}
         </div>
 
-        {/* B3 FIX: Dossier export button — was completely inaccessible before.
-            AppShell has isDossierOpen state but had no trigger. Now TopBar owns the button. */}
-        {attribution && (
+        {/* B3 FIX: Dossier export button — gated by Admiralty feature flag */}
+        {attribution && isAdmiraltyEnabled() && (
           <button
             onClick={onDossierOpen}
             title="Generate Admiralty Forensic Dossier"

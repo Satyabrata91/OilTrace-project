@@ -1,6 +1,6 @@
 import React from 'react';
 import { useOilTraceStore } from '../../store/useOilTraceStore';
-import { Ship, MapPin, Clock, Radio, AlertTriangle, Navigation, Anchor, Activity, ExternalLink } from 'lucide-react';
+import { Ship, MapPin, Clock, Radio, AlertTriangle, Navigation, Anchor, Activity, ExternalLink, Scale, Radar, ShieldCheck, ShieldAlert } from 'lucide-react';
 
 export const VesselsScreen: React.FC = () => {
   const { attribution, selectedCandidateId, selectCandidate, detection } = useOilTraceStore();
@@ -59,7 +59,7 @@ export const VesselsScreen: React.FC = () => {
                     {c.vessel_id} · {c.flag_state || c.flag_country || '—'} · {c.vessel_type || 'Unknown'}
                   </div>
                   <div className="text-[9px] text-slate-500 mt-0.5">
-                    {c.ais_positions.length} AIS fixes · {c.data_provenance === 'real_gfw' ? 'Real GFW' : c.data_provenance === 'real_aisstream_live' ? 'Real AIS' : 'Synthetic'}
+                    {c.ais_positions?.length ?? 0} AIS fixes · {c.data_provenance === 'real_gfw' ? 'Real GFW' : c.data_provenance === 'real_aisstream_live' ? 'Real AIS' : 'Synthetic'}
                   </div>
                 </button>
               );
@@ -106,7 +106,7 @@ export const VesselsScreen: React.FC = () => {
               { label: 'Departure', value: selected.departure_port || '—', icon: <Navigation className="w-3.5 h-3.5" /> },
               { label: 'Destination', value: selected.destination_port || '—', icon: <Navigation className="w-3.5 h-3.5" /> },
               { label: 'Voyage Status', value: selected.voyage_status || '—', icon: <Activity className="w-3.5 h-3.5" /> },
-              { label: 'AIS Fixes', value: `${selected.ais_positions.length} recorded`, icon: <Clock className="w-3.5 h-3.5" /> },
+              { label: 'AIS Fixes', value: `${selected.ais_positions?.length ?? 0} recorded`, icon: <Clock className="w-3.5 h-3.5" /> },
             ].map(({ label, value, icon }) => (
               <div key={label} className="bg-[#0A121C] border border-[#1D2E42] p-3">
                 <div className="flex items-center space-x-1.5 text-slate-400 text-[10px] mb-1">
@@ -118,6 +118,116 @@ export const VesselsScreen: React.FC = () => {
             ))}
           </div>
 
+          {/* 4D Spatiotemporal Forensics & Legal Compliance */}
+          <div className="bg-[#0A121C] border border-[#1D2E42] p-4 space-y-3">
+            <div className="text-xs font-bold text-slate-200 pb-2 border-b border-[#1D2E42] flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Scale className="w-4 h-4 text-[#2DD4BF]" />
+                <span>4D SPATIOTEMPORAL FORENSICS & MARITIME COMPLIANCE (SOLAS / UNCLOS)</span>
+              </div>
+              <span className="text-[10px] text-slate-400 font-mono">COURT ADMISSIBLE</span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
+              {/* 4D CPA */}
+              <div className="p-3 bg-[#060B11] border border-[#1D2E42] space-y-1">
+                <span className="text-[10px] text-slate-400 block">4D CLOSEST POINT OF APPROACH (CPA):</span>
+                <div className="text-sm font-bold text-slate-100">
+                  {(selected.cpa_distance_km ?? selected.route_reconstruction?.cpa_distance_km ?? 0).toFixed(2)} km
+                </div>
+                <span className="text-[10px] text-slate-400 block">
+                  Temporal Offset (Δt): <strong className="text-slate-200">{(selected.cpa_time_diff_hours ?? selected.route_reconstruction?.cpa_time_diff_hours ?? 0).toFixed(1)} h</strong>
+                </span>
+              </div>
+
+              {/* SOLAS Ch. V Reg. 19 Intent */}
+              <div className="p-3 bg-[#060B11] border border-[#1D2E42] space-y-1">
+                <span className="text-[10px] text-slate-400 block">SOLAS V/19 GAP CLASSIFICATION:</span>
+                {(() => {
+                  const gi = selected.gap_intent || selected.route_reconstruction?.gap_intent || selected.evidence_trace?.gap_intent;
+                  const isMalicious = gi?.intent_class === 'MALICIOUS_SUPPRESSION_INTENT';
+                  return (
+                    <>
+                      <div className={`text-xs font-bold flex items-center space-x-1 ${isMalicious ? 'text-rose-400 animate-pulse' : 'text-emerald-400'}`}>
+                        <Radio className="w-3 h-3 shrink-0" />
+                        <span>{gi?.intent_class ? gi.intent_class.replace(/_/g, ' ') : 'CONTINUOUS BROADCAST'}</span>
+                      </div>
+                      <span className="text-[10px] text-slate-400 block">
+                        {gi?.coastal_station_dist_nm ? `${gi.coastal_station_dist_nm} NM off ${gi.closest_station?.split('/')[0]}` : 'Nominal Coastal LOS Coverage'}
+                      </span>
+                    </>
+                  );
+                })()}
+              </div>
+
+              {/* SAR CFAR Radar Target Match */}
+              <div className="p-3 bg-[#060B11] border border-[#1D2E42] space-y-1">
+                <span className="text-[10px] text-slate-400 block">SAR RADAR POINT CORRELATION:</span>
+                {selected.sar_radar_target_match || selected.evidence_trace?.sar_radar_target_match ? (
+                  <>
+                    <div className="text-xs font-bold text-rose-400 flex items-center space-x-1 animate-pulse">
+                      <Radar className="w-3.5 h-3.5 shrink-0" />
+                      <span>METALLIC RADAR TARGET MATCH</span>
+                    </div>
+                    <span className="text-[10px] text-rose-300/80 block">
+                      Active RCS reflection at origin during transponder blackout
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-xs font-bold text-slate-300 flex items-center space-x-1">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>NOMINAL SAR CORRELATION</span>
+                    </div>
+                    <span className="text-[10px] text-slate-500 block">
+                      No anomalous unassociated radar reflections detected
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Bayesian Likelihood & Bayes Factors breakdown */}
+            {(selected.bayesian_likelihood_ratio || selected.evidence_trace?.bayesian_likelihood_ratio) && (
+              <div className="p-3 bg-[#060B11] border border-[#1D2E42] text-xs font-mono space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-400 text-[10px]">BAYESIAN LIKELIHOOD RATIO (Λ):</span>
+                  <span className="text-[#2DD4BF] font-bold text-sm">
+                    {(selected.bayesian_likelihood_ratio ?? selected.evidence_trace?.bayesian_likelihood_ratio ?? 1.0).toFixed(2)}x Multiplier
+                  </span>
+                </div>
+                {selected.evidence_trace?.bayes_factors && (
+                  <div className="grid grid-cols-2 md:grid-cols-6 gap-2 pt-1 border-t border-[#1D2E42]/60 text-[9px] text-slate-400">
+                    <div className="p-1 bg-[#0A121C] border border-[#1D2E42]/40 text-center">
+                      <div className="text-[8px] text-slate-500">CPA PROX</div>
+                      <div className="font-bold text-slate-200">{(selected.evidence_trace.bayes_factors.cpa_proximity ?? 1).toFixed(1)}x</div>
+                    </div>
+                    <div className="p-1 bg-[#0A121C] border border-[#1D2E42]/40 text-center">
+                      <div className="text-[8px] text-slate-500">4D PATH</div>
+                      <div className="font-bold text-slate-200">{(selected.evidence_trace.bayes_factors.trajectory_overlap ?? 1).toFixed(1)}x</div>
+                    </div>
+                    <div className="p-1 bg-[#0A121C] border border-[#1D2E42]/40 text-center">
+                      <div className="text-[8px] text-slate-500">CONFESS IOU</div>
+                      <div className="font-bold text-slate-200">{(selected.evidence_trace.bayes_factors.confession_iou ?? 1).toFixed(1)}x</div>
+                    </div>
+                    <div className="p-1 bg-[#0A121C] border border-[#1D2E42]/40 text-center">
+                      <div className="text-[8px] text-slate-500">ANOMALY</div>
+                      <div className="font-bold text-slate-200">{(selected.evidence_trace.bayes_factors.kinematic_anomaly ?? 1).toFixed(1)}x</div>
+                    </div>
+                    <div className="p-1 bg-[#0A121C] border border-[#1D2E42]/40 text-center">
+                      <div className="text-[8px] text-slate-500">FLAG RISK</div>
+                      <div className="font-bold text-slate-200">{(selected.evidence_trace.bayes_factors.flag_state_risk ?? 1).toFixed(1)}x</div>
+                    </div>
+                    <div className="p-1 bg-[#0A121C] border border-[#1D2E42]/40 text-center">
+                      <div className="text-[8px] text-slate-500">DISCHARGE</div>
+                      <div className="font-bold text-slate-200">{(selected.evidence_trace.bayes_factors.discharge_speed_corridor ?? 1).toFixed(1)}x</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           {/* Evidence Breakdown */}
           <div className="bg-[#0A121C] border border-[#1D2E42] p-4">
             <div className="text-xs font-bold text-slate-200 mb-3 pb-2 border-b border-[#1D2E42] flex items-center space-x-2">
@@ -126,24 +236,27 @@ export const VesselsScreen: React.FC = () => {
             </div>
             <div className="grid grid-cols-2 gap-4">
               {[
-                { label: '4D Path Match (Ray-Trace)', value: selected.evidence_trace.path_match_score, color: '#2DD4BF' },
-                { label: 'Confession Simulation IoU', value: selected.evidence_trace.confession_match_score, color: '#F59E0B' },
-                { label: 'Isolation Forest Anomaly', value: selected.evidence_trace.anomaly_score, color: '#EF4444' },
-                { label: 'Proximity to Origin Zone', value: selected.evidence_trace.proximity_score, color: '#818CF8' },
-              ].map(({ label, value, color }) => (
-                <div key={label}>
-                  <div className="flex justify-between items-center text-[10px] text-slate-400 mb-1">
-                    <span>{label}</span>
-                    <span className="font-bold text-slate-200">{(value * 100).toFixed(0)}%</span>
+                { label: '4D Path Match (Ray-Trace)', value: selected.evidence_trace?.path_match_score ?? 0, color: '#2DD4BF' },
+                { label: 'Confession Simulation IoU', value: selected.evidence_trace?.confession_match_score ?? 0, color: '#F59E0B' },
+                { label: 'Isolation Forest Anomaly', value: selected.evidence_trace?.anomaly_score ?? 0, color: '#EF4444' },
+                { label: 'Proximity to Origin Zone', value: selected.evidence_trace?.proximity_score ?? 0, color: '#818CF8' },
+              ].map(({ label, value, color }) => {
+                const safeVal = typeof value === 'number' && !isNaN(value) ? value : 0;
+                return (
+                  <div key={label}>
+                    <div className="flex justify-between items-center text-[10px] text-slate-400 mb-1">
+                      <span>{label}</span>
+                      <span className="font-bold text-slate-200">{(safeVal * 100).toFixed(0)}%</span>
+                    </div>
+                    <div className="w-full bg-[#060B11] h-2 border border-[#1D2E42] overflow-hidden">
+                      <div
+                        className="h-full transition-all duration-700"
+                        style={{ width: `${Math.min(100, Math.max(0, safeVal * 100))}%`, backgroundColor: color }}
+                      />
+                    </div>
                   </div>
-                  <div className="w-full bg-[#060B11] h-2 border border-[#1D2E42] overflow-hidden">
-                    <div
-                      className="h-full transition-all duration-700"
-                      style={{ width: `${value * 100}%`, backgroundColor: color }}
-                    />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             {selected.proximate_but_absent_at_origin && (
               <div className="mt-3 p-2 border border-emerald-500/40 bg-emerald-950/30 text-[10px] text-emerald-300 flex items-center space-x-2">

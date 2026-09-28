@@ -283,6 +283,73 @@ def test_scorer_with_synthetic_but_labeled_population():
           or any("Drift" in p for p in results[0]["_pending"]))
 
 
+def test_route_reconstruction_resilience_and_causal_veto():
+    from datetime import datetime, timezone
+    from route_reconstruction import reconstruct_and_score_vessel, dead_reckon_segment, dead_reckon_full_track
+    spill_time = datetime(2026, 9, 8, 4, 30, tzinfo=timezone.utc)
+    mock_cone = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"level": "50%"},
+                "geometry": {"type": "Polygon", "coordinates": [[[72.0, 18.0], [72.2, 18.0], [72.2, 18.2], [72.0, 18.2], [72.0, 18.0]]]},
+            }
+        ]
+    }
+    # 1. Test empty track does NOT crash with unpack error
+    res_empty = reconstruct_and_score_vessel("EMPTY_VESSEL", [], mock_cone, spill_time)
+    check("route_reconstruction: empty track unpack resilience", res_empty.ray_trace_score == 0.0)
+    check("route_reconstruction: empty track has causal_veto False or safe", res_empty.causal_veto is False)
+
+    # 2. Test distant vessel gets causal_veto = True (> 25 km)
+    distant_fixes = [
+        {"lon": 65.0, "lat": 15.0, "timestamp": "2026-09-08T04:30:00Z", "sog": 12.0, "cog": 90.0},
+        {"lon": 65.2, "lat": 15.0, "timestamp": "2026-09-08T05:30:00Z", "sog": 12.0, "cog": 90.0},
+    ]
+    res_distant = reconstruct_and_score_vessel("DISTANT_VESSEL", distant_fixes, mock_cone, spill_time)
+    check("route_reconstruction: distant vessel (>25km) triggered causal veto", res_distant.causal_veto is True)
+
+    # 3. Test causal veto strictly zeroes suspicion score in fuse_candidate_scores
+    fused_vetoed = fuse_candidate_scores(
+        [
+            {
+                "vessel_id": "DISTANT_VESSEL",
+                "vessel_name": "Distant Ship",
+                "imo": "9876543",
+                "flag_country": "PAN",
+                "causal_veto": True,
+                "evidence_trace": {"anomaly_score": 0.95, "path_match_score": 0.0},
+            }
+        ],
+        drift_proximity_by_vessel={"DISTANT_VESSEL": 0.0},
+        forward_hypotheses=[{"vessel_id": "DISTANT_VESSEL", "shape_overlap_score": 0.0}],
+    )
+    check("scorer: causally vetoed vessel suspicion score strictly 0.0", fused_vetoed[0]["suspicion_score"] == 0.0)
+    check("scorer: metadata (imo, flag) preserved in fused candidates", fused_vetoed[0].get("imo") == "9876543")
+
+    # 4. Test dead reckoning produces uncertainty and no duplicate endpoint
+    t1 = datetime(2026, 9, 8, 0, 0)
+    t2 = datetime(2026, 9, 8, 2, 0)
+    dr_pts = dead_reckon_segment((72.0, 18.0), t1, t2, sog_knots=6.0, cog_deg=45.0, end_pos=(72.2, 18.2))
+    check("route_reconstruction: DR waypoints generated", len(dr_pts) > 0)
+    check("route_reconstruction: DR waypoints have uncertainty > 0", all(p.dr_uncertainty_km > 0.0 for p in dr_pts))
+    check("route_reconstruction: no duplicate waypoint at end_time", all(p.timestamp < t2 for p in dr_pts))
+
+    # 5. Test Bayesian likelihood ratio and log-odds serialization
+    check("scorer: bayesian_likelihood_ratio serialized in fused candidate", "bayesian_likelihood_ratio" in fused_vetoed[0])
+    check("scorer: bayes_factors serialized in evidence_trace", "bayes_factors" in fused_vetoed[0]["evidence_trace"])
+
+    # 6. Test max_gap_hours limits multi-day blackout overreach
+    t_start = datetime(2026, 9, 2, 0, 0)
+    t_end = datetime(2026, 9, 9, 0, 0)  # 7-day blackout (168h)
+    long_gap_track = dead_reckon_full_track([
+        {"lon": 72.0, "lat": 18.0, "timestamp": t_start.isoformat(), "sog": 10.0, "cog": 45.0},
+        {"lon": 73.0, "lat": 19.0, "timestamp": t_end.isoformat(), "sog": 10.0, "cog": 45.0},
+    ], max_gap_hours=36.0, step_minutes=15)
+    check("route_reconstruction: multi-day gap not bridged continuously", len(long_gap_track) < 30)
+
+
 def main():
     test_bbox_to_geojson()
     test_aisstream_bbox_conversion()
@@ -295,6 +362,7 @@ def main():
     test_feature_engineering_gap_events()
     test_lane_distance_and_heading_diff()
     test_scorer_with_synthetic_but_labeled_population()
+    test_route_reconstruction_resilience_and_causal_veto()
 
     n_fail = sum(1 for s, _, _ in _results if s == FAIL)
     print(f"\n{len(_results) - n_fail}/{len(_results)} checks passed.")

@@ -1,90 +1,14 @@
 """
-SIH26143 — Attribution subsystem
-GFW fetch-and-cache layer, v2.
+attribution/gfw_client.py — Global Fishing Watch (GFW) API v3 Ingestion Client
 
-WHY THIS REWRITE EXISTS
-------------------------
-A prior chat wrote a first version of this file but never ran it against the
-live API (no network path from that sandbox). This version was produced after
-re-checking every endpoint shape directly against GFW's live API docs
-(globalfishingwatch.org/our-apis/documentation, docs/v3/4wings, docs/v3/events,
-docs/v3/vessels) on 2026-08-31, and fixes several things the untested version
-got wrong or left incomplete:
-
-1. **4Wings report response nesting.** GFW's own documented example shows
-   `entries` as a list of objects, each keyed by the dataset+version string
-   (e.g. `"public-global-presence:v3.0"`) mapping to the actual list of
-   records — NOT a flat list of records directly. The prior version assumed
-   `data["entries"]` was already flat; it would have silently returned zero
-   usable rows. This version normalizes both shapes defensively (see
-   `_normalize_4wings_entries`) because the exact nesting can depend on
-   whether you query by named region vs. raw geojson, and that distinction
-   isn't fully pinned down in the public docs. **Please run this for real and
-   paste back one raw un-normalized response** so we can lock this down
-   instead of guessing twice.
-
-2. **group-by=FLAG gives you flag-level aggregates, not per-vessel data.**
-   The prior version defaulted to `group_by="FLAG"`, which cannot support
-   per-vessel anomaly features (there's no vessel identity in a flag-level
-   row). Attribution needs vessel-level granularity, so this version
-   defaults to `group_by="MMSI"` for anything feeding the scorer. Confirmed
-   valid group-by values (per GFW's own R client docs): FLAG, GEARTYPE,
-   FLAGANDGEARTYPE, MMSI, VESSEL_ID.
-
-3. **Added three things the prior version didn't attempt at all:**
-   - Vessels API identity resolution (`resolve_vessel_identity`) — needed
-     for `vessel_name` and `vessel_type_prior` in `attribution_result.json`,
-     schemas.md Section 3. Without this every candidate would carry
-     `vessel_name: null` forever.
-   - SAR vessel detection pull with `matched=false` filter
-     (`fetch_sar_dark_vessel_candidates`) — this is GFW's own production
-     dark-vessel detector (radar-detected, non-AIS-matched objects), and the
-     project doc (Section 7.5) explicitly calls out using it as a second,
-     external reference point for the dark-vessel branch, not just an
-     internal heuristic.
-   - Encounters + loitering event fetchers, alongside gaps — the project
-     doc's feature list (Section 7.3) explicitly wants encounter/loitering
-     behavior, not just AIS gaps, and the previous version only fetched gaps.
-
-4. **Confirmed real dataset IDs (2026-08-31), used throughout:**
-   - AIS presence:        public-global-presence:latest
-   - SAR vessel presence: public-global-sar-presence:latest
-   - Gaps (AIS-disabling): public-global-gaps-events:latest
-   - Encounters:          public-global-encounters-events:latest
-     (GFW's UI copy uses this plural form; one code sample on the same site
-     uses the singular "public-global-encounter-events:latest" — this is a
-     genuine inconsistency in GFW's own docs, not a typo on our end. This
-     client tries the plural form first and automatically retries with the
-     singular form on a dataset-not-found-style 422, logging which one
-     actually worked so we only have to discover this once.)
-   - Loitering:           public-global-loitering-events:latest
-   - Vessel identity:     public-global-vessel-identity:latest
-
-5. **Rate limits, confirmed live:** GFW asks non-commercial users to stay
-   under 50,000 requests/day and 1,500,000/month (globalfishingwatch.org/
-   our-apis/documentation/docs/license-rate-limits). We are nowhere near
-   that for a hackathon demo — the real constraint is the documented
-   "one 4Wings report at a time per token" 429 behavior, already handled
-   below with backoff.
-
-6. **Confirmed live (2026-08-31), fixed in this version:** GFW's Events
-   API POST endpoint returns HTTP 201 (Created) on a normal successful
-   call, not 200. An earlier version of this file only treated 200 as
-   success and raised a spurious "error" on a perfectly valid
-   `{"total": 0, "entries": []}` response — i.e. it mistook "zero real
-   events in this window" for "the request failed." Fixed by accepting
-   the full 2xx range as success.
-
-STILL UNVERIFIED (network-disabled sandbox — cannot make the live call myself)
--------------------------------------------------------------------------
-Every parsing path below is grounded in a real documented example, but I
-have not seen a live response for OUR specific query shape (geojson bbox,
-not a named EEZ/region). Run `fetch_demo_scenario.py` and paste back:
-  - one raw (unparsed) 4Wings presence response
-  - one raw gaps-events response
-  - the exact error body if anything comes back non-200
-...and I'll tighten this file to match reality exactly rather than defend
-against multiple possible shapes.
+Provides an asynchronous and cached client interface to the Global Fishing Watch v3 REST API:
+- Ingestion of vessel presence rasters via 4Wings reports (`public-global-presence:latest`).
+- Querying AIS-disabling gap events (`public-global-gaps-events:latest`).
+- Querying vessel encounters (`public-global-encounters-events:latest`) and loitering events (`public-global-loitering-events:latest`).
+- Dark vessel detection correlation via non-AIS matched SAR detections (`public-global-sar-presence:latest`).
+- Automated vessel registry metadata resolution (`public-global-vessel-identity:latest`).
+- Defensive normalization of nested 4Wings response schemas and HTTP 201 Created status handling.
+- Exponential backoff rate limiting complying with non-commercial license quotas.
 """
 
 from __future__ import annotations
