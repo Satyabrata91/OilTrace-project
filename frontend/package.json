@@ -14,6 +14,7 @@
     "jspdf-autotable": "^3.8.2",
     "lucide-react": "^0.344.0",
     "maplibre-gl": "^4.0.0",
+    "oiltrace": "file:..",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "recharts": "^2.12.2",
