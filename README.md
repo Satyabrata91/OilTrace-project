@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # OilTrace — Maritime Domain Awareness & Oil Spill Forensic Attribution System
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
@@ -212,3 +213,6 @@ OilTrace strictly complies with **Data Provenance Rule #3**:
 
 Developed for the **National Technical Research Organisation (NTRO)** Problem Statement **SIH26143**.  
 Licensed under the Apache License, Version 2.0. See `LICENSE` for details.
+=======
+# OilTrace-project
+>>>>>>> 460ee6e8f552d7046da1c37ad604d599cbcd264e
